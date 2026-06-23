@@ -3,478 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>(ᴋᴋ) ᴋʜɪᴛ ᴋᴏɴ</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <title>NEVO City Roleplay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Kanit', 'Montserrat', sans-serif;
-        }
-        .font-title {
-            font-family: 'Montserrat', 'Kanit', sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background: #eef3f7; overflow-x: hidden; }
         
-        /* แอนิเมชันสำหรับโลโก้เลื่อนลงและจางหายไป */
-        .slide-down-fade {
-            animation: slideDownFadeOut 1s ease-in-out forwards;
-        }
+        #intro { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: linear-gradient(135deg, #0f172a, #1e293b); display: flex; justify-content: center; align-items: center; flex-direction: column; z-index: 999999; cursor: pointer; transition: 1s; }
+        #intro img { width: 280px; filter: drop-shadow(0 0 25px rgba(255,255,255,.4)); animation: float 2s infinite ease-in-out; }
+        #intro h1 { color: white; font-size: 70px; font-weight: 900; margin-top: 20px; }
+        .hide-intro { opacity: 0; visibility: hidden; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
 
-        @keyframes slideDownFadeOut {
-            0% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(100px);
-                opacity: 0;
-                visibility: hidden;
-            }
-        }
+        nav { position: fixed; top: 0; left: 0; width: 100%; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,.8); backdrop-filter: blur(10px); z-index: 999; }
+        .logo { font-size: 30px; font-weight: 900; color: white; }
+        .menu { display: flex; gap: 25px; flex-wrap: wrap; }
+        .menu button { background: none; border: none; color: white; cursor: pointer; font-size: 16px; padding-bottom: 8px; position: relative; }
+        .menu button::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0%; height: 3px; background: #38bdf8; transition: .3s; }
+        .menu button:hover::after, .menu button.active::after { width: 100%; }
+        .menu button.active { color: #38bdf8; }
 
-        /* สไตล์สำหรับกลีบซากุระร่วง */
-        .sakura {
-            position: fixed;
-            top: -10px;
-            z-index: 5;
-            pointer-events: none;
-            background: linear-gradient(180deg, #ffb7c5, #ff9cae);
-            border-radius: 100% 0% 100% 100% / 100% 0% 100% 100%;
-            transform-origin: left top;
-            animation: fall linear infinite;
-        }
+        .hero { height: 550px; background: url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?q=80&w=1920') center/cover; display: flex; justify-content: center; align-items: center; flex-direction: column; position: relative; }
+        .hero::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+        .hero h1 { position: relative; font-size: 110px; font-weight: 900; color: white; text-shadow: 0 0 25px rgba(255,255,255,.5); }
+        .hero h2 { position: relative; color: white; letter-spacing: 8px; }
 
-        @keyframes fall {
-            0% {
-                top: -10px;
-                transform: translateX(0) rotate(0deg);
-                opacity: 1;
-            }
-            100% {
-                top: 105vh;
-                transform: translateX(150px) rotate(360deg);
-                opacity: 0.3;
-            }
-        }
+        .content { max-width: 1200px; margin: -70px auto 50px; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.1); position: relative; z-index: 2; }
+        .page { display: none; }
+        .page.active { display: block; animation: fade .4s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .title { text-align: center; font-size: 38px; color: #ef4444; margin-bottom: 25px; }
+        .rule { padding: 15px; margin-bottom: 12px; background: #f8fafc; border-left: 5px solid #38bdf8; border-radius: 10px; transition: .3s; }
+        .rule:hover { transform: translateX(8px); }
 
-        /* แอนิเมชันปุ่มกระดิ่งสั่นดุ๊กดิ๊ก */
-        @keyframes ring-bell {
-            0%, 100% { transform: rotate(0); }
-            20%, 60% { transform: rotate(15deg); }
-            40%, 80% { transform: rotate(-15deg); }
-        }
-        .animate-bell {
-            animation: ring-bell 2s infinite ease-in-out;
-        }
-
-        /* เอฟเฟกต์ 3D และเรืองแสงนีออนของการ์ดสมาชิกเมื่อ Hover */
-        .member-card {
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            perspective: 1000px;
-        }
-        .member-card:hover {
-            transform: translateY(-4px) scale(1.015) rotateX(2deg);
-            box-shadow: 0 10px 20px -5px rgba(217, 70, 239, 0.15), 0 0 15px 1px rgba(217, 70, 239, 0.3);
-            border-color: rgba(244, 114, 182, 0.5);
-            background-color: rgba(255, 255, 255, 0.98);
-        }
+        @media(max-width:768px) { .hero h1 { font-size: 55px; text-align: center; } .hero h2 { font-size: 20px; } .menu { justify-content: center; } .menu button { font-size: 13px; } }
     </style>
 </head>
-<body style="background-image: url('https://i.postimg.cc/PJDx2179/a75f58c361ec69fe013849afba5cd295.jpg');"
-      class="bg-[#fff0f6] bg-cover bg-center bg-no-repeat bg-fixed text-gray-700 min-h-screen flex flex-col justify-between selection:bg-pink-200 selection:text-pink-800 relative overflow-x-hidden">
+<body>
 
-    <audio id="bgMusic" src="Hurry up feat.7Vibes.mp3" loop></audio>
+<button onclick="toggleModal()" class="fixed bottom-8 right-8 z-[999] bg-pink-400 p-4 rounded-full shadow-lg hover:scale-110 transition-transform">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+    </svg>
+</button>
 
-    <div id="topControls" class="hidden fixed top-4 right-4 z-40 flex gap-2">
-        <button onclick="openNotice()" class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm border border-pink-200 text-pink-500 hover:bg-pink-50 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer">
-            <i class="fa-solid fa-bell animate-bell"></i>
-        </button>
-        <button id="musicControlBtn" onclick="toggleMusic()" class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm border border-pink-200 text-pink-500 hover:bg-pink-50 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer">
-            <i id="musicIcon" class="fa-solid fa-volume-high"></i>
-        </button>
-    </div>
+<div id="intro">
+    <img src="https://i.postimg.cc/k4DSD1T3/IMG-1231.png">
+    <h1>NEVO CITY</h1>
+    <p>กดเพื่อเข้าสู่เว็บไซต์</p>
+</div>
 
-    <div id="noticeModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300 opacity-0">
-        <div class="bg-[#faf3e0] border-4 border-[#8c6239] rounded-xl max-w-md w-full shadow-2xl relative overflow-hidden p-6 text-center border-t-[20px] border-t-[#c1272d]">
-            <div class="absolute top-[-12px] left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#faf3e0] border-2 border-[#8c6239] flex items-center justify-center">
-                <div class="w-1.5 h-1.5 rounded-full bg-red-600"></div>
-            </div>
-            
-            <h3 class="font-title text-xl font-bold text-[#c1272d] tracking-wide mb-3 flex items-center justify-center gap-2">
-                🏮 ข่าวสารและประกาศกลุ่ม 🏮
-            </h3>
-            
-            <div class="border-y border-dashed border-[#8c6239]/40 py-4 my-3 text-left space-y-2.5 text-amber-950 text-sm">
-                <p class="font-medium text-center text-amber-800">ยินดีต้อนรับสู่แก๊งคิดก่อน (KHIT KON)</p>
-                <p>• เว็บไซต์อัปเดตรูปโปรไฟล์และสถานะดิสคอร์ดอัตโนมัติครบทุกคนแล้ว</p>
-                <p>• สมาชิกท่านใดต้องการแก้ไขลิงก์ TikTok แจ้งหัวเเก๊งได้เลย</p>
-                <p>• ขอให้สนุกกับการพูดคุยและติดตามผลงานของพวกเราครับ!</p>
-            </div>
-
-            <button onclick="closeNotice()" class="mt-2 px-5 py-2 bg-[#c1272d] hover:bg-[#9e1f24] text-white rounded-lg text-xs font-semibold tracking-wider uppercase shadow-md transition-colors cursor-pointer active:scale-95">
-                ปิดหน้าต่าง
-            </button>
+<div id="noticeModal" class="hidden fixed inset-0 z-[1000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300 opacity-0">
+    <div class="bg-[#faf3e0] border-4 border-[#8c6239] rounded-xl max-w-md w-full shadow-2xl relative overflow-hidden p-6 text-center border-t-[20px] border-t-[#c1272d]">
+        <button onclick="closeModal()" class="absolute top-2 right-4 text-[#8c6239] hover:text-[#c1272d] text-2xl font-bold">&times;</button>
+        <div class="absolute top-[-12px] left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#faf3e0] border-2 border-[#8c6239] flex items-center justify-center">
+            <div class="w-1.5 h-1.5 rounded-full bg-red-600"></div>
         </div>
-    </div>
-
-    <div id="splashScreen" class="fixed inset-0 bg-[#fff0f6] z-50 flex flex-col items-center justify-center transition-all duration-500">
-        <div id="logoContainer" class="text-center cursor-pointer p-6 flex flex-col items-center gap-4 active:scale-95 transition-transform" onclick="startWebsite()">
-            <div class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-white shadow-xl border-4 border-white animate-bounce overflow-hidden flex items-center justify-center">
-                <img src="https://i.postimg.cc/c1hz2BLP/KHIT-KON.png" alt="Logo" class="w-full h-full object-cover">
-            </div>
-            <p class="text-pink-500 font-medium text-sm tracking-widest uppercase mt-4 animate-pulse">
-                <i class="fa-solid fa-play mr-1"></i> คลิกที่โลโก้เพื่อเข้าสู่เว็บไซต์
-            </p>
+        <h3 class="text-xl font-bold text-[#c1272d] mb-3">🏮 ข่าวสารและประกาศกลุ่ม 🏮</h3>
+        <div class="border-y border-dashed border-[#8c6239]/40 py-4 my-3 text-left space-y-2.5 text-amber-950 text-sm">
+            <p class="font-medium text-center text-amber-800">ยินดีต้อนรับสู่แก๊งคิดก่อน (KHIT KON)</p>
+            <p>• เว็บไซต์อัปเดตรูปโปรไฟล์และสถานะดิสคอร์ดอัตโนมัติครบทุกคนแล้ว</p>
+            <p>• สมาชิกท่านใดต้องการแก้ไขลิงก์ TikTok แจ้งหัวเเก๊งได้เลย</p>
+            <p>• ขอให้สนุกกับการพูดคุยและติดตามผลงานของพวกเราครับ!</p>
         </div>
+        <button onclick="closeModal()" class="mt-2 bg-[#8c6239] text-white px-6 py-2 rounded-lg hover:bg-[#6e4e30] transition">ปิดประกาศ</button>
     </div>
+</div>
 
-    <div class="w-full max-w-3xl mx-auto px-4 py-8 flex-grow flex flex-col justify-center relative z-10">
-        
-        <header class="text-center my-6">
-            <h1 class="font-title text-2xl md:text-3xl font-bold tracking-widest text-[#d946ef] uppercase drop-shadow-sm">
-                (KK) KHIT KON
-            </h1>
-        </header>
-
-        <div id="homeMenu" class="flex flex-col items-center gap-4 my-8 transition-all duration-300 relative z-20">
-            <button onclick="goToPage('unfair')" class="w-full sm:w-72 py-3.5 px-4 bg-white hover:bg-pink-50 text-pink-600 border-2 border-pink-200 rounded-xl text-sm font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md active:scale-95">
-                KHIT KON
-            </button>
-            <button onclick="goToPage('winterfell')" class="w-full sm:w-72 py-3.5 px-4 bg-white hover:bg-pink-50 text-pink-600 border-2 border-pink-200 rounded-xl text-sm font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md active:scale-95">
-                MEMBER (KK)
-            </button>
-        </div>
-
-        <div id="listPage" class="hidden bg-white/95 backdrop-blur-md rounded-xl border border-pink-100 p-5 md:p-6 shadow-md transition-all duration-300 relative z-20">
-            
-            <div class="flex items-center justify-between border-b border-pink-50 pb-4 mb-4">
-                <h2 id="listTitle" class="text-xl font-medium text-pink-600">รายชื่อสมาชิก</h2>
-                <button onclick="goBackHome()" class="px-3 py-1.5 bg-pink-50 hover:bg-pink-100 text-xs font-medium text-pink-600 rounded-lg border border-pink-200 transition-colors flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
-                </button>
-            </div>
-
-            <div class="relative mb-5">
-                <input type="text" id="searchInput" onkeyup="searchMembers()"
-                       class="w-full bg-[#fdf8fa] border border-pink-200 rounded-lg pl-4 pr-10 py-3 text-sm text-gray-700 placeholder-pink-300 focus:outline-none focus:border-pink-400 focus:ring-1 focus:ring-pink-400 transition-all"
-                       placeholder="ค้นหาชื่อสมาชิกในกลุ่มนี้...">
-                <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <i class="fa-solid fa-magnifying-glass text-pink-300 text-sm"></i>
-                </span>
-            </div>
-
-            <div class="space-y-3" id="memberList"></div>
-        </div>
+<nav>
+    <div class="logo">NEVO City</div>
+    <div class="menu">
+        <button class="tab active" onclick="showPage('basic',this)">กฎพื้นฐาน</button>
+        <button class="tab" onclick="showPage('rp',this)">กฎโรเพย์</button>
+        <button class="tab" onclick="showPage('police',this)">กฎตำรวจ</button>
+        <button class="tab" onclick="showPage('doctor',this)">กฎหมอ</button>
+        <button class="tab" onclick="showPage('staff',this)">ทีมงาน</button>
     </div>
+</nav>
 
-    <footer class="w-full text-center py-4 border-t border-pink-100 text-[10px] text-pink-400 tracking-wider font-title mt-auto relative z-10">
-        Designed by <span class="text-pink-500 font-medium">Khit Kon</span> | Powered by <span class="text-pink-500 font-medium">ตุ๊ต๊ะ</span> | © 2025
-    </footer>
+<section class="hero"><h1>NEVO CITY</h1><h2>ROLEPLAY</h2></section>
 
-    <script>
-        // ================= [ฐานข้อมูลรายชื่อสมาชิกกลุ่ม] =================
-        const membersData = [
-            { name: "Peater KK", sub: "tiktok.com/@peatermax", link: "https://www.tiktok.com/@peatermax", category: "winterfell", discordId: "1470405225390280840" },
-            { name: "Wutthipat KK", sub: "tiktok.com/@wuttiphat_18", link: "https://www.tiktok.com/@wuttiphat_18", category: "winterfell", discordId: "1359811739650228416" },
-            { name: "Diamond KK", sub: "tiktok.com/@useri2objrfuwj", link: "https://www.tiktok.com/@useri2objrfuwj", category: "winterfell", discordId: "1217107258639519794" },
-            { name: "Joke KK", sub: "tiktok.com/@jokemu7", link: "https://www.tiktok.com/@jokemu7", category: "winterfell", discordId: "1370213825319800862" },
-            { name: "Jazz KK", sub: "tiktok.com/@nosoino1", link: "https://www.tiktok.com/@nosoino1", category: "winterfell", discordId: "1373323220123648071" },
-            { name: "Beem KK", sub: "tiktok.com/@.ice882", link: "https://www.tiktok.com/@.ice882", category: "winterfell", discordId: "1422859919455158302" },
-            { name: "Lion KK", sub: "tiktok.com/@", link: "https://www.tiktok.com/@", category: "winterfell", discordId: "1256620262556958796" },
-            { name: "JJ KK", sub: "tiktok.com/@jj_kub17", link: "https://www.tiktok.com/@jj_kub17", category: "winterfell", discordId: "1279728062069473341" },
-            { name: "Orinji KK", sub: "tiktok.com/@janeeee647", link: "https://www.tiktok.com/@janeeee647", category: "winterfell", discordId: "838780227823992863" },
-            { name: "Icas KK", sub: "tiktok.com/@lucxssss_4", link: "https://www.tiktok.com/@lucxssss_4", category: "winterfell", discordId: "1455946258580504707" },
-            { name: "Why KK", sub: "tiktok.com/@", link: "https://www.tiktok.com/@", category: "winterfell", discordId: "1420662509832245248" },
-            
-            { name: "Owen KK (Owner)", sub: "tiktok.com/@upze12", link: "https://www.tiktok.com/@upze12", category: "unfair", discordId: "1238721926965493830", isSpecial: true },
-            { name: "รอง Mumu KK", sub: "tiktok.com/@mx.mzz", link: "https://www.tiktok.com/@mx.mzz", category: "unfair", discordId: "707670973486203014", isSpecial: true },
-            { name: "ที่ปรึกษา Robin KK", sub: "tiktok.com/@wakp_2", link: "https://www.tiktok.com/@wakp_2", category: "unfair", discordId: "1490224511847501986", isSpecial: true }
-        ];
+<div class="content">
+    <div id="basic" class="page active"><div class="title">กฎพื้นฐาน</div><div class="rule">1. ห้ามใช้โปรแกรมโกง</div><div class="rule">2. ห้ามใช้บัคเซิร์ฟเวอร์</div><div class="rule">3. เคารพผู้เล่นทุกคน</div></div>
+    <div id="rp" class="page"><div class="title">กฎโรเพย์</div><div class="rule">1. ห้าม Meta Gaming</div><div class="rule">2. ห้าม Power Gaming</div><div class="rule">3. ห้าม Fail RP</div></div>
+    <div id="police" class="page"><div class="title">กฎตำรวจ</div><div class="rule">1. ต้องมีเหตุผลก่อนจับกุม</div><div class="rule">2. ห้าม Abuse หน้าที่</div></div>
+    <div id="doctor" class="page"><div class="title">กฎหมอ</div><div class="rule">1. รักษาผู้ป่วยตาม RP</div><div class="rule">2. ห้ามปฏิเสธงานโดยไม่มีเหตุผล</div></div>
+    <div id="staff" class="page"><div class="title">ทีมงาน NEVO CITY</div><div class="rule">Owner : ???</div><div class="rule">Developer : NEVO Team</div></div>
+</div>
 
-        function renderMembers() {
-            const container = document.getElementById('memberList');
-            container.innerHTML = ''; 
+<script>
+    const intro = document.getElementById("intro");
+    const modal = document.getElementById("noticeModal");
 
-            membersData.forEach(member => {
-                const avatarColorClass = member.isSpecial ? 'bg-pink-200 border-pink-300' : 'bg-pink-100 border-pink-200';
-                
-                const cardHTML = `
-                    <div class="member-card flex items-center justify-between p-3.5 bg-[#fdf8fa] border border-pink-100 rounded-lg cursor-pointer" 
-                         data-category="${member.category}" 
-                         data-discord-id="${member.discordId}">
-                        <div class="flex items-center gap-3.5">
-                            <div class="avatar-wrapper w-11 h-11 rounded-full ${avatarColorClass} flex-shrink-0 flex items-center justify-center overflow-hidden relative">
-                                <img class="user-avatar w-full h-full object-cover" src="https://i.postimg.cc/c1hz2BLP/KHIT-KON.png" alt="${member.name}">
-                            </div>
-                            <div>
-                                <h3 class="name-field text-sm font-medium text-gray-800">${member.name}</h3>
-                                <p class="text-xs text-gray-400 mt-0.5">${member.sub}</p>
-                                <p class="user-presence text-[11px] text-pink-500 font-medium mt-0.5 hidden flex items-center gap-1"></p>
-                            </div>
-                        </div>
-                        <a href="${member.link}" target="_blank" class="w-8 h-8 rounded-full bg-white border border-pink-100 text-pink-400 hover:bg-black hover:text-white flex items-center justify-center transition-colors shadow-sm relative z-30 flex-shrink-0">
-                            <i class="fa-brands fa-tiktok text-xs"></i>
-                        </a>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', cardHTML);
-            });
+    intro.addEventListener("click", () => {
+        intro.classList.add("hide-intro");
+        setTimeout(() => {
+            modal.classList.remove("hidden");
+            setTimeout(() => modal.classList.remove("opacity-0"), 50);
+        }, 1000);
+    });
+
+    function closeModal() {
+        modal.classList.add("opacity-0");
+        setTimeout(() => modal.classList.add("hidden"), 300);
+    }
+
+    function toggleModal() {
+        if(modal.classList.contains("hidden")) {
+            modal.classList.remove("hidden");
+            setTimeout(() => modal.classList.remove("opacity-0"), 50);
+        } else {
+            closeModal();
         }
-        renderMembers();
+    }
 
-        // ================= [ระบบควบคุมเสียงเพลง] =================
-        let isMusicPlaying = false;
+    function showPage(id, btn) {
+        document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        btn.classList.add("active");
+    }
+</script>
 
-        function startWebsite() {
-            const music = document.getElementById('bgMusic');
-            const logo = document.getElementById('logoContainer');
-            const splash = document.getElementById('splashScreen');
-            const topControls = document.getElementById('topControls');
-
-            music.play().then(() => {
-                isMusicPlaying = true; 
-                updateMusicIcon();
-            }).catch(error => {
-                console.log("การเล่นเพลงถูกบล็อกชั่วคราว: ", error);
-            });
-            logo.classList.add('slide-down-fade');
-
-            setTimeout(() => {
-                splash.style.opacity = '0';
-                splash.style.visibility = 'hidden';
-                topControls.classList.remove('hidden'); 
-                setTimeout(() => {
-                    splash.remove(); 
-                }, 500);
-            }, 1000);
-        }
-
-        function toggleMusic() {
-            const music = document.getElementById('bgMusic');
-            if (isMusicPlaying) {
-                music.pause();
-                isMusicPlaying = false;
-            } else {
-                music.play().catch(err => console.log(err));
-                isMusicPlaying = true;
-            }
-            updateMusicIcon();
-        }
-
-        function updateMusicIcon() {
-            const icon = document.getElementById('musicIcon');
-            if (isMusicPlaying) {
-                icon.className = "fa-solid fa-volume-high";
-            } else {
-                icon.className = "fa-solid fa-volume-xmark text-gray-400";
-            }
-        }
-
-        document.addEventListener("visibilitychange", function() {
-            const music = document.getElementById('bgMusic');
-            if (document.hidden) {
-                music.pause();
-            } else {
-                if (isMusicPlaying) {
-                    music.play().catch(err => console.log(err));
-                }
-            }
-        });
-
-        // ================= [ระบบควบคุมกล่องประกาศ] =================
-        function openNotice() {
-            const modal = document.getElementById('noticeModal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-            }, 10);
-        }
-
-        function closeNotice() {
-            const modal = document.getElementById('noticeModal');
-            modal.classList.add('opacity-0');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
-        }
-
-        // ================= [ระบบคัดกรองหน้าเมนูสมาชิก] =================
-        let currentCategory = 'all';
-        function goToPage(category) {
-            currentCategory = category;
-            const homeMenu = document.getElementById('homeMenu');
-            const listPage = document.getElementById('listPage');
-            const title = document.getElementById('listTitle');
-            const searchInput = document.getElementById('searchInput');
-            const cards = document.getElementsByClassName('member-card');
-            searchInput.value = '';
-
-            if(category === 'unfair') title.innerText = "KHIT KON GANG";
-            else if(category === 'winterfell') title.innerText = "MEMBER (KK)";
-
-            for (let i = 0; i < cards.length; i++) {
-                const cardCategory = cards[i].getAttribute('data-category');
-                if (cardCategory === category) {
-                    cards[i].style.display = "flex";
-                } else {
-                    cards[i].style.display = "none";
-                }
-            }
-
-            homeMenu.classList.add('hidden');
-            listPage.classList.remove('hidden');
-        }
-
-        function goBackHome() {
-            const homeMenu = document.getElementById('homeMenu');
-            const listPage = document.getElementById('listPage');
-            listPage.classList.add('hidden');
-            homeMenu.classList.remove('hidden');
-        }
-
-        function searchMembers() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const cards = document.getElementsByClassName('member-card');
-
-            for (let i = 0; i < cards.length; i++) {
-                const cardCategory = cards[i].getAttribute('data-category');
-                const name = cards[i].querySelector('.name-field').textContent.toLowerCase();
-                
-                const matchCategory = (cardCategory === currentCategory);
-                const matchSearch = name.includes(filter);
-
-                if (matchCategory && matchSearch) {
-                    cards[i].style.display = "flex";
-                } else {
-                    cards[i].style.display = "none";
-                }
-            }
-        }
-
-        // ================= [ระบบเอฟเฟกต์ซากุระร่วง] =================
-        function createSakura() {
-            const sakura = document.createElement('div');
-            sakura.classList.add('sakura');
-            const size = Math.random() * 8 + 6;
-            sakura.style.width = `${size}px`;
-            sakura.style.height = `${size}px`;
-            sakura.style.left = Math.random() * 100 + 'vw';
-            const duration = Math.random() * 5 + 4;
-            sakura.style.animationDuration = duration + 's';
-            sakura.style.opacity = Math.random() * 0.7 + 0.3;
-            document.body.appendChild(sakura);
-            setTimeout(() => { sakura.remove(); }, duration * 1000);
-        }
-        setInterval(createSakura, 300);
-
-        // ================= [🧠 ปรับปรุงตรรกะระบบเช็ก Spotify & เกมให้แม่นยำขึ้น] =================
-        function applyDiscordStatusAndPresence(card, status, avatarId, discordId, lanyardData = null) {
-            const wrapper = card.querySelector('.avatar-wrapper');
-            const avatarImg = card.querySelector('.user-avatar');
-            const presenceEl = card.querySelector('.user-presence');
-            if (!wrapper) return;
-
-            if (avatarId && avatarImg) {
-                avatarImg.src = `https://cdn.discordapp.com/avatars/${discordId}/${avatarId}.png?size=128`;
-            }
-
-            let statusDot = card.querySelector('.user-status');
-            if (!statusDot) {
-                statusDot = document.createElement('span');
-                statusDot.className = "user-status absolute bottom-0 right-0 w-3.5 h-3.5 border-2 border-[#fdf8fa] rounded-full shadow-sm flex items-center justify-center overflow-hidden";
-                wrapper.appendChild(statusDot);
-            }
-
-            statusDot.className = "user-status absolute bottom-0 right-0 w-3.5 h-3.5 border-2 border-[#fdf8fa] rounded-full shadow-sm flex items-center justify-center overflow-hidden";
-            statusDot.style.clipPath = "";
-            statusDot.innerHTML = "";
-            wrapper.classList.remove('opacity-60');
-
-            if (status === 'online') {
-                statusDot.classList.add('bg-[#23a55a]');
-            } else if (status === 'idle') {
-                statusDot.classList.add('bg-[#f0b232]');
-                statusDot.style.clipPath = "polygon(100% 0, 100% 100%, 0 100%, 0 0, 35% 0, 35% 45%, 100% 45%)";
-                statusDot.innerHTML = `<span class="absolute top-[-2px] left-[-2px] w-3 h-3 bg-[#fdf8fa] rounded-full"></span>`;
-            } else if (status === 'dnd') {
-                statusDot.classList.add('bg-[#f23f43]');
-                statusDot.innerHTML = `<span class="w-1.5 h-0.5 bg-white rounded-full"></span>`;
-            } else {
-                statusDot.classList.add('bg-[#80848e]');
-                statusDot.innerHTML = `<span class="w-1.5 h-1.5 bg-[#fdf8fa] rounded-full"></span>`;
-                wrapper.classList.add('opacity-60');
-            }
-
-            if (presenceEl) {
-                presenceEl.innerHTML = "";
-                presenceEl.classList.add('hidden');
-
-                if (lanyardData && status !== 'offline') {
-                    // 🌟 ลำดับความสำคัญที่ 1: เช็กสถานะการฟัง Spotify เป็นอันดับแรกสุด
-                    if (lanyardData.listening_to_spotify === true || lanyardData.spotify) {
-                        const songName = lanyardData.spotify?.track || "Unknown Track";
-                        const artist = lanyardData.spotify?.artist || "Unknown Artist";
-                        presenceEl.innerHTML = `<i class="fa-solid fa-music text-green-500 animate-pulse text-[10px]"></i> <span class="truncate max-w-[150px]">ฟังเพลง: ${songName} - ${artist}</span>`;
-                        presenceEl.classList.remove('hidden');
-                    } 
-                    // 🌟 ลำดับความสำคัญที่ 2: ถ้าไม่ได้ฟัง Spotify แต่มีสถานะกิจกรรมอื่นวิ่งอยู่ (เช่น เล่นเกม)
-                    else if (lanyardData.activities && lanyardData.activities.length > 0) {
-                        // คัดเลือกกิจกรรมที่เป็นการเล่นเกม (type: 0) หรือกิจกรรมแบบกำหนดเองที่ส่งค่าเข้ามา
-                        const gameActivity = lanyardData.activities.find(act => act.type === 0 || act.name === "Spotify");
-                        
-                        if (gameActivity) {
-                            if (gameActivity.name === "Spotify") {
-                                // ดักไว้เผื่อกรณีข้อมูล Spotify ไปหลุดอยู่ในอาร์เรย์กิจกรรมปกติ
-                                const details = gameActivity.details || "กำลังฟังเพลง";
-                                const state = gameActivity.state || "";
-                                presenceEl.innerHTML = `<i class="fa-solid fa-music text-green-500 animate-pulse text-[10px]"></i> <span class="truncate max-w-[150px]">ฟังเพลง: ${details} ${state ? '- ' + state : ''}</span>`;
-                            } else {
-                                presenceEl.innerHTML = `<i class="fa-solid fa-gamepad text-pink-500 text-[10px]"></i> <span class="truncate max-w-[150px]">เล่นเกม: ${gameActivity.name}</span>`;
-                            }
-                            presenceEl.classList.remove('hidden');
-                        }
-                    }
-                }
-            }
-        }
-
-        async function loadAllMembersStatus() {
-            const cards = document.querySelectorAll('.member-card');
-            for (const card of cards) {
-                const discordId = card.getAttribute('data-discord-id');
-                if (!discordId) continue;
-
-                try {
-                    const res = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`);
-                    const json = await res.json();
-
-                    if (json.success && json.data) {
-                        const status = json.data.discord_status;
-                        const avatarId = json.data.discord_user.avatar;
-                        applyDiscordStatusAndPresence(card, status, avatarId, discordId, json.data);
-                    } else {
-                        throw new Error("Not in Lanyard server");
-                    }
-                } catch (err) {
-                    try {
-                        const backupRes = await fetch(`https://discordlookup.mesalytic.moe/v1/user/${discordId}`);
-                        const backupJson = await backupRes.json();
-                        if (backupJson && backupJson.avatar) {
-                            applyDiscordStatusAndPresence(card, 'offline', backupJson.avatar.id, discordId, null);
-                        }
-                    } catch (backupErr) {
-                        console.error("ไม่สามารถดึงข้อมูลโปรไฟล์ได้: " + discordId);
-                    }
-                }
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', loadAllMembersStatus);
-        setInterval(loadAllMembersStatus, 30000);
-    </script>
 </body>
 </html>
