@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex City — กฎพื้นฐาน Roleplay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --vc-paper: #f5f2ea;
+      --vc-stone: #eae4d7;
+      --vc-card: #ffffff;
+      --vc-ink: #141820;
+      --vc-muted: #596170;
+      --vc-line: #dcd3c2;
+      --vc-line-strong: #c5b9a3;
+      --vc-accent: #1d4ed8;
+      --vc-accent-2: #0284c7;
+      --vc-accent-tint: rgba(29, 78, 216, 0.08);
+      --vc-accent-glow: rgba(29, 78, 216, 0.24);
+      --vc-on-accent: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background-color: var(--vc-paper);
+      color: var(--vc-ink);
+      line-height: 1.72;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 0%, var(--vc-accent-tint) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.07) 0%, transparent 40%),
+        linear-gradient(to right, rgba(20, 24, 32, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 24, 32, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .font-gazette { font-family: 'Newsreader', 'Noto Sans Thai', Georgia, serif; }
+    .font-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes haloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes waveSlide { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes bubbleFloat {
+      0% { transform: translate3d(0, 14px, 0) scale(0.75); opacity: 0; }
+      25% { opacity: 0.45; }
+      80% { opacity: 0.25; }
+      100% { transform: translate3d(var(--drift, 10px), -90px, 0) scale(1.15); opacity: 0; }
+    }
+    @keyframes rippleWave {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    .water-progress-track { position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 60; background: rgba(20, 24, 32, 0.05); pointer-events: none; overflow: hidden; }
+    .water-progress-bar { position: relative; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, var(--vc-accent), var(--vc-accent-2), var(--vc-accent)); box-shadow: 0 1px 10px var(--vc-accent-glow); transition: transform 0.08s linear; }
+    .water-progress-bar::after { content: ''; position: absolute; inset: 0; width: 200%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.05) 16px, rgba(255, 255, 255, 0.35) 32px); animation: waveSlide 2.6s linear infinite; }
+    .emblem-halo { animation: haloSpin 26s linear infinite; }
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple-circle { position: absolute; border-radius: 9999px; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, var(--vc-accent-glow) 55%, transparent 75%); border: 1px solid rgba(255, 255, 255, 0.45); animation: rippleWave 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 20; }
+    .water-bubble { position: absolute; bottom: -8px; border-radius: 9999px; pointer-events: none; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), var(--vc-accent-tint) 65%, rgba(255, 255, 255, 0.12) 100%); border: 1px solid rgba(255, 255, 255, 0.55); animation: bubbleFloat var(--dur, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s); z-index: 1; }
+    .hero-wave-layer { position: absolute; left: 0; bottom: 0; width: 200%; height: 28px; pointer-events: none; opacity: 0.48; animation: waveSlide 11s linear infinite; z-index: 1; }
+    .rule-card { position: relative; overflow: hidden; background-color: var(--vc-card); border: 1px solid var(--vc-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(20, 24, 32, 0.04), inset 0 0 0 4px rgba(245, 242, 234, 0.6); opacity: 1; transform: translate3d(0, var(--wave-lift, 0px), 0) scale(1); transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.25s ease; }
+    .rule-card.scroll-enter-down { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+    .rule-card.scroll-enter-up { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.985); }
+    .rule-card::before, .rule-card::after { content: ''; position: absolute; width: 10px; height: 10px; border-color: var(--vc-line-strong); pointer-events: none; transition: border-color 0.2s ease; }
+    .rule-card::before { top: 7px; left: 7px; border-top: 1.5px solid var(--vc-line-strong); border-left: 1.5px solid var(--vc-line-strong); border-top-left-radius: 4px; }
+    .rule-card::after { bottom: 7px; right: 7px; border-bottom: 1.5px solid var(--vc-line-strong); border-right: 1.5px solid var(--vc-line-strong); border-bottom-right-radius: 4px; }
+    .rule-card:hover { transform: translate3d(0, calc(var(--wave-lift, 0px) - 3px), 0) scale(1); border-color: var(--vc-accent); box-shadow: 0 14px 28px -18px rgba(20, 24, 32, 0.28), inset 0 0 0 4px var(--vc-accent-tint); }
+    .rule-card:hover::before, .rule-card:hover::after { border-color: var(--vc-accent); }
+    .hero-card { position: relative; background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 242, 234, 0.9) 100%); border: 1px solid var(--vc-line); border-radius: 22px; box-shadow: 0 18px 40px -28px rgba(20, 24, 32, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9); overflow: hidden; }
+    #backToTopBtn { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.92); pointer-events: none; transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    #backToTopBtn.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); pointer-events: auto; }
+    #backToTopBtn.is-visible:hover { transform: translate3d(0, -2px, 0) scale(1.04); }
+    @media (prefers-reduced-motion: reduce) { .emblem-halo, .water-bubble, .hero-wave-layer, .ripple-circle, .water-progress-bar::after { animation: none !important; } .rule-card, .rule-card.scroll-enter-down, .rule-card.scroll-enter-up { opacity: 1 !important; transform: none !important; transition: border-color 0.2s ease, box-shadow 0.2s ease !important; } }
+    /* Splash / Entry Gate Overlay */
+    #splashGate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(29, 78, 216, 0.22) 0%, rgba(2, 132, 199, 0.08) 38%, transparent 68%),
+        linear-gradient(180deg, #131a29 0%, #0e131f 100%);
+      color: #f8fafc;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    #splashGate.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0) rotate(-1.5deg) scale(1); }
+      50% { transform: translate3d(0, -11px, 0) rotate(1.5deg) scale(1.035); }
+    }
+    @keyframes splashPulseRing {
+      0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.55; }
+      70% { transform: translate(-50%, -50%) scale(1.24); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1.24); opacity: 0; }
+    }
+    @keyframes promptBreath {
+      0%, 100% { opacity: 0.72; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+    .splash-logo-stage {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .splash-pulse-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 132px;
+      height: 132px;
+      border-radius: 34px;
+      border: 2px solid rgba(96, 165, 250, 0.55);
+      animation: splashPulseRing 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .splash-logo-motion {
+      animation: logoFloat 3.6s ease-in-out infinite;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      will-change: transform;
+    }
+    .splash-logo-stage:hover .splash-logo-motion {
+      transform: translate3d(0, -8px, 0) scale(1.08);
+      filter: drop-shadow(0 18px 34px rgba(56, 189, 248, 0.45));
+    }
+    .splash-enter-btn {
+      animation: promptBreath 2.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-logo-motion, .splash-pulse-ring, .splash-enter-btn { animation: none !important; }
+      #splashGate { transition: opacity 0.25s ease, visibility 0.25s ease !important; transform: none !important; }
+    }
+    mark.vc-hl { background-color: #fde047; color: #141820; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- หน้าเข้าอ่านกฎ (Splash Entry Gate) -->
+  <div id="splashGate" role="dialog" aria-modal="true" aria-label="หน้าเข้าสู่กฎ Vortex City">
+    <div id="splashLogoStage" class="splash-logo-stage" title="กดเพื่อเข้าสู่เว็บไซต์">
+      <span class="splash-pulse-ring" aria-hidden="true"></span>
+      <div id="splashLogoTilt" class="splash-logo-motion relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl p-1.5" style="background: linear-gradient(135deg, rgba(96, 165, 250, 0.45), rgba(34, 211, 238, 0.18)); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 32px rgba(59, 130, 246, 0.28);">
+        <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-full h-full rounded-[20px] object-cover border border-white/25" onerror="this.onerror=null;this.src='https://placehold.co/192x192/162033/ffffff?text=VC';" />
+      </div>
+    </div>
+
+    <h2 class="font-gazette text-3xl sm:text-5xl font-extrabold tracking-wider uppercase text-white drop-shadow">
+      VORTEX CITY
+    </h2>
+    <p class="mt-1.5 text-xs sm:text-sm font-medium tracking-wide text-slate-300">
+      ธรรมนูญกฎพื้นฐาน Roleplay • <span id="splashRuleCount">151 ข้อ</span>
+    </p>
+
+    <button id="enterRulesBtn" type="button" class="splash-enter-btn mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold text-white/95 border border-white/20 bg-white/10 hover:bg-white/20 hover:text-white backdrop-blur-sm transition cursor-pointer shadow-lg">
+      <span>กดเพื่อเข้าสู่เว็บไซต์</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+    </button>
+
+    <button id="reopenSplashBtn" type="button" class="sr-only">เปิดหน้าเข้าสู่ระบบกฎ</button>
+  </div>
+
+  <div class="water-progress-track" aria-hidden="true"><div id="scrollProgressBar" class="water-progress-bar"></div></div>
+  <header id="topHeader" class="sticky top-0 z-30 border-b backdrop-blur-md transition-shadow duration-300" style="background-color: rgba(245, 242, 234, 0.92); border-color: var(--vc-line);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-10 h-10 rounded-xl object-cover border shrink-0" style="border-color: var(--vc-line); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/80x80/eae4d7/141820?text=VC';" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-code text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border" style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);">VORTEX CITY CHARTER</span>
+              <span class="hidden md:inline text-xs" style="color: var(--vc-muted);">ธรรมนูญกฎพื้นฐาน Roleplay</span>
+            </div>
+            <h1 class="font-gazette text-lg sm:text-xl font-bold tracking-tight truncate" style="color: var(--vc-ink);">Vortex City — กฎพื้นฐาน Roleplay</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs self-start sm:self-auto shrink-0" style="background-color: var(--vc-card); border-color: var(--vc-line);">
+          <label for="issueDateInput" class="font-semibold whitespace-nowrap" style="color: var(--vc-ink);">วันที่ออก:</label>
+          <input id="issueDateInput" type="text" value="17/12/69" placeholder="ระบุวันที่ออก" aria-label="วันที่ออก" class="font-code w-24 sm:w-28 bg-transparent font-semibold outline-none border-b focus:border-current" style="color: var(--vc-ink); border-color: var(--vc-line);" />
+          <button id="copyIssueDateBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition hover:opacity-85 cursor-pointer" style="background-color: var(--vc-stone); border-color: var(--vc-line); color: var(--vc-ink);">คัดลอก</button>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row md:items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--vc-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="ค้นหารหัสกฎ (เช่น R001, R015, LGBTQ+, สตรีม), หัวข้อ หรือคำอธิบาย..." class="w-full rounded-xl pl-10 pr-9 py-2 text-sm outline-none border transition" style="background-color: var(--vc-card); border-color: var(--vc-line); color: var(--vc-ink);" />
+          <button id="clearSearchBtn" type="button" aria-label="ล้างคำค้นหา" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer" style="color: var(--vc-muted);"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
+        </div>
+        <div id="penaltyFilterBar" role="group" aria-label="กรองตามบทลงโทษ" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-penalty="ALL" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ทั้งหมด</span><span data-penalty-count="ALL" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
+          <button type="button" data-penalty="YELLOW" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ใบเหลือง</span><span data-penalty-count="YELLOW" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
+          <button type="button" data-penalty="ORANGE" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ใบส้ม</span><span data-penalty-count="ORANGE" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
+          <button type="button" data-penalty="RED" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ใบแดง</span><span data-penalty-count="RED" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
+          <button type="button" data-penalty="FINE" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ค่าปรับ</span><span data-penalty-count="FINE" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
+    <section class="hero-card p-6 sm:p-8">
+      <span class="water-bubble" style="left: 9%; width: 11px; height: 11px; --dur: 6.5s; --delay: 0s; --drift: 12px;" aria-hidden="true"></span>
+      <span class="water-bubble" style="left: 28%; width: 8px; height: 8px; --dur: 8s; --delay: 1.2s; --drift: -10px;" aria-hidden="true"></span>
+      <span class="water-bubble" style="left: 55%; width: 14px; height: 14px; --dur: 7.4s; --delay: 2s; --drift: 14px;" aria-hidden="true"></span>
+      <span class="water-bubble" style="left: 80%; width: 10px; height: 10px; --dur: 7s; --delay: 0.9s; --drift: -12px;" aria-hidden="true"></span>
+      <svg class="hero-wave-layer" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0,22 C150,6 300,38 450,22 C600,6 750,38 900,22 C1050,6 1150,30 1200,22 L1200,40 L0,40 Z" fill="var(--vc-accent-tint)" /></svg>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div id="heroEmblemParallax" class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center will-change-transform">
+            <svg id="heroHaloRing" class="emblem-halo absolute inset-0 w-full h-full" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="55" stroke="var(--vc-accent)" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.55" /><circle cx="60" cy="60" r="49" stroke="var(--vc-line-strong)" stroke-width="1" /></svg>
+            <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประจำเมือง Vortex City" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 shadow-md relative z-10" style="border-color: var(--vc-card); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/192x192/eae4d7/141820?text=VC';" />
+          </div>
+          <div class="space-y-2 max-w-xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border text-xs font-semibold" style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);"><span>ฉบับมาตรฐานพลเมือง</span><span>•</span><span id="heroIssueBadge">ออกประกาศ 17/12/69</span></div>
+            <h2 class="font-gazette text-2xl sm:text-3xl font-bold leading-tight" style="color: var(--vc-ink);">กฎพื้นฐานการสวมบทบาท (Roleplay)</h2>
+            <p id="heroDescription" class="text-xs sm:text-sm leading-relaxed" style="color: var(--vc-muted);">หลักปฏิบัติพื้นฐานสำหรับพลเมืองทุกคนใน <strong style="color: var(--vc-ink);">Vortex City</strong> เพื่อรักษาความสมจริง ความยุติธรรม และบรรยากาศการเล่นที่สร้างสรรค์ร่วมกัน</p>
+            <div class="pt-1 flex flex-wrap items-center gap-2 text-xs" style="color: var(--vc-muted);"><span id="paletteLabel" class="font-medium">โทนสีประจำฉบับ:</span><span id="paletteSwatches" class="inline-flex items-center gap-1.5 flex-wrap"></span></div>
+          </div>
+        </div>
+        <div class="flex sm:flex-row md:flex-col items-stretch sm:items-center md:items-end justify-between gap-2.5 p-3.5 rounded-2xl border shrink-0" style="background-color: rgba(255, 255, 255, 0.82); border-color: var(--vc-line);">
+          <div class="text-left md:text-right"><p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--vc-muted);">รายการที่แสดงผล</p><p id="resultSummary" class="font-gazette text-xl sm:text-2xl font-bold" style="color: var(--vc-accent);">0 / 0 ข้อ</p></div>
+          <div class="flex items-center gap-2">
+            <button id="openIntroBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition hover:opacity-85 cursor-pointer" style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);">หน้าต้อนรับ</button>
+            <button id="resetAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition hover:opacity-85 cursor-pointer" style="background-color: var(--vc-stone); border-color: var(--vc-line); color: var(--vc-ink);">รีเซ็ตตัวกรอง</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="activeFilterBanner" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm border flex flex-wrap items-center justify-between gap-2" style="background-color: var(--vc-card); border-color: var(--vc-line); color: var(--vc-muted);"><span id="activeFilterText"></span><button id="inlineClearFilterBtn" type="button" class="underline font-semibold cursor-pointer" style="color: var(--vc-accent);">แสดงทั้งหมด</button></div>
+    <div id="rulesContainer" class="space-y-6"></div>
+    <div id="emptyState" class="hidden rule-card p-10 text-center space-y-3"><p class="font-gazette text-lg font-bold" style="color: var(--vc-ink);">ไม่พบข้อกฎที่ตรงกับเงื่อนไขการค้นหา</p><p class="text-sm" style="color: var(--vc-muted);">ลองเปลี่ยนคำค้นหา ล้างตัวกรองบทลงโทษ หรือกดปุ่มด้านล่างเพื่อแสดงกฎพื้นฐานทั้งหมด</p><button id="emptyResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer" style="background-color: var(--vc-accent); color: var(--vc-on-accent);">แสดงกฎพื้นฐานทั้งหมด</button></div>
+  </main>
+  <footer class="border-t mt-12 py-6" style="background-color: var(--vc-stone); border-color: var(--vc-line);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm" style="color: var(--vc-muted);">
+      <div class="flex items-center gap-2.5"><img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-8 h-8 rounded-lg object-cover border" style="border-color: var(--vc-line);" onerror="this.onerror=null;this.src='https://placehold.co/64x64/eae4d7/141820?text=VC';" /><span class="font-semibold" style="color: var(--vc-ink);">Vortex City Roleplay Charter</span><span id="footerRangeLabel">— กฎพื้นฐาน Roleplay</span></div>
+      <span>การตัดสินของแอดมินถือเป็นที่สิ้นสุด</span>
+    </div>
+  </footer>
+  <button id="backToTopBtn" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน" class="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full shadow-lg flex items-center justify-center cursor-pointer" style="background-color: var(--vc-accent); color: var(--vc-on-accent);"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15" /></svg></button>
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border" style="background-color: var(--vc-ink); color: #ffffff; border-color: var(--vc-ink);"><span id="toastText"></span></div>
+  <script>
+    const COUNTRY_NAME = 'Vortex City';
+    const COUNTRY_IMAGE_URL = 'https://i.postimg.cc/Gp5rQJZy/1893.png';
+    const BASIC_RULES = [
+      {
+            "code": "R001",
+            "title": "In Character (IC)",
+            "description": "การสวมบทบาทสมมุติของตัวละครภายในเกม การพูดคุย การกระทำ และความสัมพันธ์ทั้งหมดต้องดำเนินไปตามบทบาทและเหตุการณ์ที่เกิดขึ้นในเมือง",
+            "penalties": [],
+            "note": "ผู้เล่นควรแยกแยะเรื่องราวของตัวละครออกจากชีวิตจริงเสมอ",
+            "number": 1
+      },
+      {
+            "code": "R002",
+            "title": "Out Of Character (OOC)",
+            "description": "การพูดคุย การพิมพ์ หรือการกระทำใด ๆ ที่หลุดออกจากบทบาทตัวละคร เช่น การนำเรื่องนอกเกมหรือชีวิตจริงเข้ามาพูดแทรกขณะกำลังดำเนินบทบาทในเมือง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "หากจำเป็นต้องสื่อสารเรื่องนอกบทบาท ให้ใช้ช่องทางที่กำหนดไว้เท่านั้น",
+            "number": 2
+      },
+      {
+            "code": "R003",
+            "title": "Power Gaming (PG)",
+            "description": "การกระทำที่เหนือธรรมชาติหรือไม่สมเหตุสมผลในชีวิตจริง รวมถึงการบังคับบทบาทให้อีกฝ่ายไม่มีโอกาสตอบโต้ตามหลักความเป็นจริง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การกระทำทุกอย่างต้องคำนึงถึงขีดจำกัดของมนุษย์ปกติ",
+            "number": 3
+      },
+      {
+            "code": "R004",
+            "title": "Meta Gaming (MG)",
+            "description": "การนำข้อมูลหรือเรื่องราวที่รับรู้มาจากนอกเกม (เช่น Discord, แชทภายนอก หรือแหล่งข้อมูลอื่น) มาใช้สร้างความได้เปรียบหรือส่งผลต่อการตัดสินใจของตัวละครในเกม",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ตัวละครจะรับรู้ได้เฉพาะสิ่งที่เห็น ได้ยิน หรือเกิดขึ้นจริงใน IC เท่านั้น",
+            "number": 4
+      },
+      {
+            "code": "R005",
+            "title": "Stream Snipe",
+            "description": "การแอบดูถ่ายทอดสด (Live Stream) ของผู้เล่นหรือเจ้าหน้าที่คนอื่น เพื่อนำตำแหน่ง ข้อมูล หรือความเคลื่อนไหวมาใช้ดักรอ ติดตาม หรือเอาเปรียบแบบเรียลไทม์",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "",
+            "number": 5
+      },
+      {
+            "code": "R006",
+            "title": "Breaking Roleplay (BK)",
+            "description": "การขัดขวางหรือทำลายความต่อเนื่องของบทบาทที่กำลังดำเนินอยู่ เช่น การออกจากเกมหนีระหว่างมีเหตุการณ์ การหนีเข้าพื้นที่ปลอดภัยระหว่างปะทะ หรือไม่ยอมเล่นตามสถานการณ์",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "หากเกิดเหตุหลุดหรือเกมปิดตัวกะทันหัน ให้รีบกลับเข้าเกมเพื่อดำเนินบทบาทต่อทันที",
+            "number": 6
+      },
+      {
+            "code": "R007",
+            "title": "Revenge Kill (RK)",
+            "description": "เมื่อตัวละครเสียชีวิตหรือสลบจากเหตุการณ์ใด ๆ ผู้เล่นจะต้องลืมเหตุการณ์ในช่วงที่ถูกทำร้ายจนสลบ และห้ามกลับไปตามล้างแค้นคู่กรณีจากเหตุการณ์นั้นทันที",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สามารถจดจำเรื่องราวทั่วไปก่อนเกิดเหตุปะทะได้ตามความเหมาะสมของบทบาท",
+            "number": 7
+      },
+      {
+            "code": "R008",
+            "title": "Toxic / Bully / Harassment",
+            "description": "ห้ามใช้ถ้อยคำหยาบคายรุนแรง การด่าทอพาดพิงบุพการี การเหยียดเชื้อชาติ ศาสนา เพศ สีผิว การคุกคามทางเพศ หรือการกลั่นแกล้งสร้างความอึดอัดและความวุ่นวายทั้งในเมืองและช่องทางสื่อสารของประเทศ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง",
+                  "ปรับ 500,000"
+            ],
+            "note": "พิจารณาความรุนแรงของพฤติกรรมตามดุลยพินิจของแอดมิน",
+            "number": 8
+      },
+      {
+            "code": "R009",
+            "title": "Death Match (DM)",
+            "description": "การทำร้ายร่างกายหรือฆ่าผู้เล่นอื่นโดยไม่มีบทบาท เหตุผล หรือเรื่องราวความขัดแย้งที่สมเหตุสมผลรองรับมาก่อน",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การเปิดฉากปะทะทุกครั้งต้องมีที่มาที่ไปและบทบาทชัดเจน",
+            "number": 9
+      },
+      {
+            "code": "R010",
+            "title": "Face Off Character (FOC) / Multi ID",
+            "description": "ห้ามผู้เล่น 1 คนใช้งานหลายบัญชีหรือหลายตัวละครเพื่อสวมบทบาททับซ้อน รวมถึงห้ามสลับบัญชีให้ผู้อื่นเข้าเล่นแทนตัวละครของตนเอง",
+            "penalties": [
+                  "ใบแดง"
+            ],
+            "note": "",
+            "number": 10
+      },
+      {
+            "code": "R011",
+            "title": "Drive By (DB)",
+            "description": "ห้ามใช้ยานพาหนะเป็นอาวุธในการขับพุ่งชนผู้เล่นอื่นหรือพุ่งชนรถเพื่อสร้างความเสียหายโดยเจตนา",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "",
+            "number": 11
+      },
+      {
+            "code": "R012",
+            "title": "Spawn Kill (SK)",
+            "description": "ห้ามดักทำร้ายหรือดักฆ่าผู้เล่นในขณะที่อีกฝ่ายยังไม่สามารถควบคุมตัวละครได้ เช่น ช่วงกำลังโหลดเข้าเมือง เพิ่งเกิดใหม่ หรือเพิ่งได้รับการชุบชีวิต",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "",
+            "number": 12
+      },
+      {
+            "code": "R013",
+            "title": "Use of Bugs (UOB) / No Cheat",
+            "description": "ห้ามใช้ข้อผิดพลาดของตัวเกม (Bug) โปรแกรมช่วยเล่น การตัดสัญญาณอินเทอร์เน็ต หรือช่องโหว่ทุกรูปแบบเพื่อแสวงหาผลประโยชน์ให้ตนเองและพวกพ้อง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "หากพบข้อผิดพลาดในเกม ให้แจ้งทีมงานแอดมินทันที",
+            "number": 13
+      },
+      {
+            "code": "R014",
+            "title": "ห้ามทักส่วนตัวหาแอดมิน / เจ้าของเมือง",
+            "description": "ห้ามทักข้อความส่วนตัว (DM) หาแอดมินหรือเจ้าของเมืองโดยไม่ได้รับอนุญาต หากมีปัญหาหรือต้องการติดต่อให้ใช้ช่องทางที่เมืองกำหนดเท่านั้น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ขึ้นอยู่กับดุลยพินิจของแอดมิน / เจ้าของเมือง",
+            "number": 14
+      },
+      {
+            "code": "R015",
+            "title": "ดักสตรีมเมอร์",
+            "description": "ห้ามดักรอ ซุ่มโจมตี หรือสร้างสถานการณ์ดักสตรีมเมอร์ในพื้นที่ต่าง ๆ เพื่อก่อกวนหรือเอาเปรียบ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การพบเจอในบทบาทต้องเกิดขึ้นตามเหตุการณ์ปกติในเกมเท่านั้น",
+            "number": 15
+      },
+      {
+            "code": "R016",
+            "title": "ดูสตรีมแล้วไปหาตัว",
+            "description": "ห้ามดูการถ่ายทอดสดเพื่อเช็กตำแหน่งว่าสตรีมเมอร์อยู่ที่ไหน แล้วเดินทางหรือตามไปหาตัว",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การนำข้อมูลตำแหน่งจากสตรีมมาใช้ถือเป็นการละเมิดกฎทันที",
+            "number": 16
+      },
+      {
+            "code": "R017",
+            "title": "ห้ามอัดคลิปจากการดูสตรีมมาแจ้งผิดกฎ",
+            "description": "ห้ามอัดคลิปที่สตรีมเมอร์ทำผิดกฎจากการดูถ่ายทอดสดแล้วนำมาแจ้ง หากฝ่าฝืนผู้แจ้งจะโดนบทลงโทษทันที",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "หลักฐานต้องมาจากในเกมเท่านั้น ไม่ใช่มาจากการดูสตรีม",
+            "number": 17
+      },
+      {
+            "code": "R018",
+            "title": "ห้ามรบกวนเหตุการณ์สำคัญและงานเมือง (No Event Griefing)",
+            "description": "ห้ามก่อกวน ยิงปะทะโดยไม่มีบทบาท หรือสร้างความวุ่นวายในงานอีเวนต์ งานประกาศของเมือง หรือจุดรวมพลสำคัญที่กำลังดำเนินอยู่",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "หากมีบทบาทเกี่ยวข้องกับเหตุการณ์ ให้ดำเนินไปตามขอบเขตและกติกาของงานนั้น",
+            "number": 18
+      },
+      {
+            "code": "R019",
+            "title": "ห้ามแอบอ้างเป็นเจ้าหน้าที่หรือแอดมิน",
+            "description": "ห้ามสวมบทบาท แอบอ้างตัว หรือใช้คำพูดและสัญลักษณ์ที่ทำให้ผู้อื่นเข้าใจผิดว่าเป็นเจ้าหน้าที่ของเมืองหรือทีมงานแอดมิน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบแดง"
+            ],
+            "note": "การแอบอ้างเจ้าหน้าที่รัฐในบทบาทต้องอยู่ภายใต้เงื่อนไขและบทบาทที่ได้รับอนุญาต",
+            "number": 19
+      },
+      {
+            "code": "R020",
+            "title": "ห้ามซื้อขายของนอกเกมหรือแลกเปลี่ยนสิ่งของผิดกฎ (RMT / Real Money Trading)",
+            "description": "ห้ามซื้อขายเงินในเกม ไอเทม รถ บ้าน หรือสิทธิ์ใด ๆ ด้วยเงินจริงหรือสิ่งมีค่าภายนอกโดยไม่ได้รับอนุญาตจากเมือง",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "รวมถึงการแลกเปลี่ยนข้ามบัญชีหรือช่องทางนอกระบบที่เสี่ยงต่อการทุจริต",
+            "number": 20
+      },
+      {
+            "code": "R021",
+            "title": "เคารพการตัดสินของแอดมินและไม่ปลุกปั่นกระแส",
+            "description": "เมื่อเกิดข้อพิพาทหรือการลงโทษ ให้รอการตรวจสอบและเคารพคำตัดสินของทีมงาน ห้ามโพสต์ด่าทอ โจมตี หรือปลุกปั่นให้เกิดความแตกแยกในชุมชน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "หากเห็นว่าคำตัดสินคลาดเคลื่อน สามารถยื่นอุทธรณ์ผ่านช่องทางที่เมืองกำหนดได้อย่างสุภาพ",
+            "number": 21
+      },
+      {
+            "title": "ห้ามเปิดเสียงสตรีมของผู้อื่นระหว่างเล่นเกม",
+            "description": "ห้ามเปิดเสียงไลฟ์สตรีมของผู้เล่นคนอื่นขณะอยู่ในเกม เพราะอาจได้ยินข้อมูลความเคลื่อนไหวหรือเหตุการณ์ที่ตัวละครไม่ควรรู้",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ปิดเสียงสตรีมทุกช่องทางก่อนเข้าสวมบทบาท",
+            "code": "R022",
+            "number": 22
+      },
+      {
+            "title": "ห้ามนำแชทคนดูสตรีมมาชี้นำบทบาท",
+            "description": "ห้ามอ่านหรือนำคำแนะนำ คำใบ้ หรือข้อมูลจากแชทผู้ชมไลฟ์สตรีมมาใช้ตัดสินใจหรือเปลี่ยนทิศทางบทบาทในเกม",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การตัดสินใจของตัวละครต้องมาจากประสบการณ์และการรับรู้ในเกมเท่านั้น",
+            "code": "R023",
+            "number": 23
+      },
+      {
+            "title": "ห้ามปั่นกระแสหรือส่งคนไปก่อกวนในแชทสตรีม",
+            "description": "ห้ามพิมพ์ปั่น ก่อกวน ด่าทอ หรือชักชวนคนไปสร้างความวุ่นวายในช่องแชทของผู้ที่กำลังสตรีมอยู่",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "รักษามารยาททั้งในตัวเกมและช่องทางสตรีมมิ่งสาธารณะ",
+            "code": "R024",
+            "number": 24
+      },
+      {
+            "title": "ห้ามเปิดเผยข้อมูลส่วนตัวจริงของสตรีมเมอร์ (Doxxing Streamer)",
+            "description": "ห้ามเปิดเผยชื่อจริง ที่อยู่ เบอร์โทร บัญชีโซเชียลส่วนตัว หรือข้อมูลส่วนบุคคลนอกเกมของสตรีมเมอร์และผู้เล่นทุกคน",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "การละเมิดความเป็นส่วนตัวขั้นรุนแรงอาจถูกแบนถาวรทันที",
+            "code": "R025",
+            "number": 25
+      },
+      {
+            "title": "ห้ามใช้สตรีมเมอร์เป็นโล่กำบังเพื่อเลี่ยงบทบาท",
+            "description": "ห้ามอ้างว่ากำลังสตรีมสดหรือมีผู้ชมอยู่ เพื่อปฏิเสธการเล่นบทบาทหรือหลีกเลี่ยงสถานการณ์ที่สมเหตุสมผลในเมือง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สตรีมเมอร์และผู้ชมทั่วไปต้องปฏิบัติตามกฎเมืองเช่นเดียวกัน",
+            "code": "R026",
+            "number": 26
+      },
+      {
+            "title": "ห้ามตัดต่อคลิปสตรีมในเชิงใส่ร้ายหรือบิดเบือน",
+            "description": "ห้ามตัดต่อหรือดัดแปลงคลิปจากการถ่ายทอดสดให้เข้าใจผิดเพื่อใส่ร้ายผู้เล่นอื่นหรือทีมงานแอดมิน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "คลิปหลักฐานหรือคอนเทนต์ควรคงบริบทเดิมให้ครบถ้วน",
+            "code": "R027",
+            "number": 27
+      },
+      {
+            "title": "ห้ามใช้วิดีโอหรือสตรีมเก่ามาอ้างเหตุการณ์ปัจจุบัน",
+            "description": "ห้ามนำคลิปไลฟ์สตรีมหรือภาพเหตุการณ์เก่าที่จบไปแล้วมาใช้กล่าวหาหรืออ้างเป็นเหตุการณ์ที่กำลังเกิดในปัจจุบัน",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ตรวจสอบวันเวลาและบริบทของเหตุการณ์ให้ชัดเจนเสมอ",
+            "code": "R028",
+            "number": 28
+      },
+      {
+            "title": "ห้ามแอบฟังเสียงไมค์หรือเสียงสตรีมผ่านโปรแกรมภายนอก",
+            "description": "ห้ามใช้ห้องสนทนาเสียงภายนอกหรือช่องทางสตรีมเพื่อดักฟังแผนการของฝ่ายตรงข้ามระหว่างทำบทบาท",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ถือเป็นการเอาเปรียบข้อมูลนอกบทบาท (Meta Gaming)",
+            "code": "R029",
+            "number": 29
+      },
+      {
+            "title": "ห้ามใช้สถานะสตรีมเมอร์เรียกร้องสิทธิพิเศษนอกกฎ",
+            "description": "การเป็นผู้สตรีมไม่ได้ให้สิทธิพิเศษในการฝ่าฝืนกฎเมือง ขอให้แอดมินแทรกแซง หรือละเว้นบทลงโทษโดยไม่มีเหตุอันควร",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "ทุกคนในเมืองอยู่ภายใต้ธรรมนูญกฎเดียวกัน",
+            "code": "R030",
+            "number": 30
+      },
+      {
+            "title": "ห้ามตั้งชื่อห้องหรือหัวข้อสตรีมในเชิงพาดพิงว่าร้ายเมือง",
+            "description": "ห้ามตั้งชื่อสตรีมหรือป้ายกำกับที่พาดพิง สร้างความเสื่อมเสีย หรือปลุกปั่นให้เกิดความเข้าใจผิดต่อเมืองและผู้เล่นอื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "สามารถวิจารณ์หรือรีวิวได้ภายใต้ขอบเขตความสุภาพและข้อเท็จจริง",
+            "code": "R031",
+            "number": 31
+      },
+      {
+            "title": "ห้ามสวมรอยเป็นสตรีมเมอร์เพื่อหลอกลวงผู้อื่น",
+            "description": "ห้ามแอบอ้างชื่อ ช่อง หรือตัวตนของสตรีมเมอร์คนอื่นเพื่อหลอกลวง เรียกรับผลประโยชน์ หรือสร้างความเสียหาย",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบแดง"
+            ],
+            "note": "หากมีการแอบอ้างตัวตนให้แจ้งทีมงานตรวจสอบ",
+            "code": "R032",
+            "number": 32
+      },
+      {
+            "title": "ห้ามรบกวนช่วงเปิดฉากหรือจบสตรีมโดยไม่มีบทบาท",
+            "description": "ห้ามตามก่อกวน ยิงป่วน หรือสร้างความวุ่นวายใส่ผู้เล่นที่กำลังเริ่มหรือปิดไลฟ์สตรีมโดยไม่มีเหตุผลรองรับในบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เคารพจังหวะการเล่นและพื้นที่ส่วนตัวของเพื่อนร่วมเมือง",
+            "code": "R033",
+            "number": 33
+      },
+      {
+            "title": "ห้ามนำบทสนทนาในสตรีมมาใช้โต้เถียงในเกม",
+            "description": "ห้ามนำสิ่งที่สตรีมเมอร์พูดกับผู้ชมนอกบทบาทมาใช้ตอบโต้หรือท้าทายตัวละครในเกม",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "แยกแยะการพูดคุยกับคนดูออกจากการสื่อสารในตัวละคร",
+            "code": "R034",
+            "number": 34
+      },
+      {
+            "title": "ห้ามทำคอนเทนต์ยั่วยุให้เกิดการละเมิดกฎ",
+            "description": "ห้ามยุยงหรือสร้างสถานการณ์ยั่วยุเพื่อให้ผู้เล่นอื่นหัวร้อนและทำผิดกฎเพื่อเรียกยอดผู้ชมหรือสร้างดราม่า",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ส่งเสริมการทำคอนเทนต์ที่สร้างสรรค์และเคารพกติกา",
+            "code": "R035",
+            "number": 35
+      },
+      {
+            "title": "ห้ามสตรีมภาพหรือข้อมูลที่ละเมิดลิขสิทธิ์หรือกฎแพลตฟอร์ม",
+            "description": "ผู้สตรีมต้องรับผิดชอบต่อเนื้อหา ภาพ เสียง และเพลงที่เปิดระหว่างถ่ายทอดสดให้เป็นไปตามกติกาของแพลตฟอร์มและเมือง",
+            "penalties": [
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "เมืองไม่รับผิดชอบต่อการระงับช่องทางจากแพลตฟอร์มภายนอก",
+            "code": "R036",
+            "number": 36
+      },
+      {
+            "title": "ห้ามใช้ภาพจากสตรีมของผู้อื่นเป็นหลักฐานแจ้งความผิด",
+            "description": "หลักฐานการแจ้งเรื่องร้องเรียนต้องบันทึกจากมุมมองการเล่นจริงในเกมของตนเอง ห้ามนำภาพจากสตรีมคนอื่นมาใช้แทน",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ป้องกันการนำข้อมูลนอกเกมหรือภาพที่ไม่ครบถ้วนมาใช้ตัดสินคดี",
+            "code": "R037",
+            "number": 37
+      },
+      {
+            "title": "ห้ามบอกตำแหน่งสตรีมเมอร์ในช่องแชทสาธารณะหรือนอกเกม",
+            "description": "ห้ามพิมพ์บอกพิกัด พื้นที่ หรือความเคลื่อนไหวของสตรีมเมอร์ในแชทหรือกลุ่มต่าง ๆ เพื่อชี้เป้าให้คนอื่นตามไป",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การชี้เป้าเรียลไทม์ส่งผลเสียต่อการเล่นและสตรีมของผู้อื่น",
+            "code": "R038",
+            "number": 38
+      },
+      {
+            "title": "ห้ามตามติดรถหรือตัวสตรีมเมอร์ต่อเนื่องโดยไม่มีบทบาท",
+            "description": "ห้ามขับรถตามประกบหรือสะกดรอยตามสตรีมเมอร์เป็นเวลานานโดยไม่มีเหตุผลหรือบทบาทที่สมเหตุสมผลรองรับ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การติดตามในบทบาทต้องมีที่มาที่ไปชัดเจน",
+            "code": "R039",
+            "number": 39
+      },
+      {
+            "title": "ห้ามเปิดสตรีมซ้อนหลายจอเพื่อสอดแนมฝ่ายตรงข้าม",
+            "description": "ห้ามเปิดหน้าจอสตรีมของผู้เล่นอื่นทิ้งไว้ระหว่างทำภารกิจ ปะทะ หรือเจรจาเพื่อดูความเคลื่อนไหวของอีกฝั่ง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ถือเป็นการสตรีมสไนป์และทำลายความยุติธรรมของเกม",
+            "code": "R040",
+            "number": 40
+      },
+      {
+            "title": "ห้ามใช้คำพูดล้อเลียนการสตรีมหรือจำนวนผู้ชม",
+            "description": "ห้ามนำจำนวนผู้ชม ยอดไลก์ หรือรูปแบบการสตรีมของผู้อื่นมาใช้ดูถูก เหยียดหยาม หรือล้อเลียนทั้งใน IC และ OOC",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ให้เกียรติความพยายามของผู้เล่นทุกคนไม่ว่าจะมีผู้ชมมากหรือน้อย",
+            "code": "R041",
+            "number": 41
+      },
+      {
+            "title": "ห้ามแอบบันทึกเสียงส่วนตัวจากห้องสนทนาสตรีมเมอร์",
+            "description": "ห้ามแอบอัดเสียงการพูดคุยส่วนตัวหรือเสียงหลังไมค์ของผู้อื่นจากไลฟ์สตรีมเพื่อนำไปเผยแพร่หรือโจมตี",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "เคารพสิทธิและความเป็นส่วนตัวของผู้อื่นเสมอ",
+            "code": "R042",
+            "number": 42
+      },
+      {
+            "title": "ห้ามขอให้ผู้ชมไปก่อกวนผู้เล่นคนอื่นในเกม",
+            "description": "ห้ามใช้พื้นที่ไลฟ์สตรีมสั่งหรือชักชวนผู้ชมให้เข้าไปรบกวน ปิดล้อม หรือก่อกวนผู้เล่นคนอื่นในเมือง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ผู้สตรีมมีส่วนรับผิดชอบต่อพฤติกรรมที่ปลุกปั่นให้เกิดการละเมิดกฎ",
+            "code": "R043",
+            "number": 43
+      },
+      {
+            "title": "ห้ามใช้โหมดกล้องหรือมุมมองพิเศษจากสตรีมเพื่อหาความได้เปรียบ",
+            "description": "ห้ามนำมุมมองหรือข้อมูลภาพที่ไม่ได้เกิดจากการรับรู้ปกติของตัวละครในเกมมาใช้ได้เปรียบในการเล่น",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ตัวละครต้องรับรู้ผ่านมุมมองและสถานการณ์ในเกมเท่านั้น",
+            "code": "R044",
+            "number": 44
+      },
+      {
+            "title": "ห้ามใช้คำขู่ว่าจะฟ้องหรือแฉผ่านสตรีมเพื่อบังคับผู้อื่น",
+            "description": "ห้ามข่มขู่ว่าจะนำเรื่องไปพูดหรือประจานในไลฟ์สตรีมเพื่อบีบให้อีกฝ่ายยอมทำตามหรือเปลี่ยนบทบาท",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "หากมีข้อขัดแย้งให้แก้ไขตามกระบวนการและกติกาของเมือง",
+            "code": "R045",
+            "number": 45
+      },
+      {
+            "title": "ห้ามเข้าใกล้จุดที่รู้ว่าสตรีมเมอร์กำลังถ่ายทำฉากสำคัญเพื่อป่วน",
+            "description": "ห้ามจงใจเข้าไปป่วน ยิง หรือตะโกนแทรกในฉากที่ผู้เล่นอื่นกำลังดำเนินบทบาทหรือถ่ายทำคอนเทนต์โดยไม่มีบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ร่วมรักษาบรรยากาศการสวมบทบาทที่ดีให้แก่ทุกฝ่าย",
+            "code": "R046",
+            "number": 46
+      },
+      {
+            "title": "ห้ามนำสตรีมของแอดมินมาใช้ดูการตรวจงานหรือตำแหน่งเจ้าหน้าที่",
+            "description": "ห้ามดูไลฟ์สตรีมของทีมงานหรือเจ้าหน้าที่เพื่อดูตำแหน่งการตรวจตราหรือการปฏิบัติหน้าที่แบบเรียลไทม์",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การแอบดูความเคลื่อนไหวเจ้าหน้าที่ถือเป็นการเอาเปรียบในเกม",
+            "code": "R047",
+            "number": 47
+      },
+      {
+            "title": "ห้ามคุกคามหรือสะกดรอยผู้เล่นซ้ำ ๆ (Stalking / Harassment)",
+            "description": "ห้ามติดตาม ก่อกวน หรือสร้างความเดือดร้อนรำคาญให้ผู้เล่นคนใดคนหนึ่งซ้ำ ๆ ทั้งในเกมและช่องทางชุมชน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "หากอีกฝ่ายแสดงออกว่าไม่สบายใจหรือขอเว้นระยะ ให้เคารพขอบเขตทันที",
+            "code": "R048",
+            "number": 48
+      },
+      {
+            "title": "ห้ามคุกคามทางเพศหรือล่วงละเมิดทางคำพูด (Sexual Harassment)",
+            "description": "ห้ามพูดจาลวนลาม แซวเชิงเพศอย่างไม่เหมาะสม ขอภาพหรือข้อมูลลามก หรือกระทำการใด ๆ ที่เป็นการคุกคามทางเพศต่อผู้อื่น",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง",
+                  "ปรับ 500,000"
+            ],
+            "note": "เมืองให้ความสำคัญกับความปลอดภัยและความสบายใจของผู้เล่นทุกคน",
+            "code": "R049",
+            "number": 49
+      },
+      {
+            "title": "ห้ามบูลลี่รูปลักษณ์ หน้าตา น้ำเสียง หรือฐานะ",
+            "description": "ห้ามล้อเลียน ดูถูก หรือวิจารณ์รูปร่าง หน้าตา สีผิว สำเนียงการพูด ปัญหาสุขภาพ หรือฐานะทางเศรษฐกิจของผู้อื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การล้อเลียนปมด้อยของผู้เล่นอื่นถือเป็นการกลั่นแกล้งอย่างชัดเจน",
+            "code": "R050",
+            "number": 50
+      },
+      {
+            "title": "ห้ามเหยียดเชื้อชาติ ชาติพันธุ์ หรือศาสนา",
+            "description": "ห้ามใช้คำพูด สัญลักษณ์ หรือท่าทางที่เหยียดหยาม ดูหมิ่น หรือสร้างความเกลียดชังต่อเชื้อชาติ ชาติพันธุ์ ศาสนา หรือความเชื่อ",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "รักษาความเคารพและความเท่าเทียมในสังคมของเมือง",
+            "code": "R051",
+            "number": 51
+      },
+      {
+            "title": "ห้ามข่มขู่ทำร้ายร่างกายหรือคุกคามชีวิตจริง (Real-Life Threats)",
+            "description": "ห้ามข่มขู่ว่าจะทำร้าย คุกคาม หรือสร้างอันตรายต่อผู้เล่นคนอื่นหรือครอบครัวในชีวิตจริงไม่ว่ากรณีใด ๆ",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "การข่มขู่นอกเกมมีโทษสูงสุดถึงขั้นระงับสิทธิ์ถาวร",
+            "code": "R052",
+            "number": 52
+      },
+      {
+            "title": "ห้ามรุมด่าหรือชักชวนพวกพ้องไปรุมโจมตีบุคคล (Brigading)",
+            "description": "ห้ามปลุกระดมหรือชักชวนกลุ่มผู้เล่นไปรุมด่า กดดัน หรือสร้างความเดือดร้อนให้ผู้เล่นรายบุคคลหรือกลุ่มใดกลุ่มหนึ่ง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "การรุมกดดันสร้างบรรยากาศที่เป็นพิษต่อชุมชนโดยรวม",
+            "code": "R053",
+            "number": 53
+      },
+      {
+            "title": "ห้ามใช้คำหยาบคายโจมตีส่วนตัวเมื่อไม่พอใจในเกม",
+            "description": "เมื่อเกิดความขัดแย้งหรือเสียเปรียบในเกม ห้ามระบายอารมณ์ด้วยคำด่าทอ หยาบคาย หรือถ้อยคำทำร้ายจิตใจผู้เล่นอื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "รักษาอารมณ์และสื่อสารด้วยความรับผิดชอบต่อบทบาท",
+            "code": "R054",
+            "number": 54
+      },
+      {
+            "title": "ห้ามล้อเลียนหรือซ้ำเติมผู้เล่นที่กำลังตกอยู่ในสถานการณ์ลำบาก",
+            "description": "ห้ามพูดเยาะเย้ย ถากถาง หรือซ้ำเติมผู้เล่นที่แพ้การปะทะ ประสบอุบัติเหตุ หรือกำลังเสียเปรียบในบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เล่นอย่างมีน้ำใจนักกีฬาและรักษามิตรภาพที่ดีต่อกัน",
+            "code": "R055",
+            "number": 55
+      },
+      {
+            "title": "ห้ามกดดันหรือบังคับให้ผู้เล่นอื่นทำตามความต้องการนอกบทบาท",
+            "description": "ห้ามใช้วาจาข่มขู่ เรียกร้อง หรือกดดันให้ผู้เล่นอื่นยอมทำตามในสิ่งที่ฝืนความสมัครใจหรือฝืนบทบาท",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การสวมบทบาทที่ดีต้องเกิดจากความยินยอมและความเข้าใจร่วมกัน",
+            "code": "R056",
+            "number": 56
+      },
+      {
+            "title": "ห้ามนำปมปัญหาชีวิตจริงของผู้อื่นมาล้อเลียนหรือโจมตี",
+            "description": "ห้ามนำเรื่องส่วนตัว ปัญหาครอบครัว ความเจ็บป่วย หรือเรื่องอ่อนไหวในชีวิตจริงของผู้อื่นมาพูดล้อหรือโจมตี",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "เรื่องส่วนตัวนอกเกมไม่ใช่หัวข้อสำหรับนำมาหยอกล้อหรือกดดัน",
+            "code": "R057",
+            "number": 57
+      },
+      {
+            "title": "ห้ามสร้างบัญชีปลอมเพื่อไปก่อกวนหรือด่าทอผู้อื่น",
+            "description": "ห้ามสร้างบัญชีสำรองหรือตัวตนแฝงเพื่อเข้าไปปั่นป่วน ด่าทอ หรือส่งข้อความคุกคามผู้เล่นคนอื่นและทีมงาน",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "หากตรวจพบจะลงโทษทั้งบัญชีต้นทางและบัญชีที่เกี่ยวข้อง",
+            "code": "R058",
+            "number": 58
+      },
+      {
+            "title": "ห้ามก่อกวนผู้เล่นหน้าใหม่หรือผู้เล่นที่ยังไม่คุ้นเคยระบบ",
+            "description": "ห้ามหลอกเอาเปรียบ รังแก หรือด่าทอผู้เล่นใหม่ที่ยังไม่เข้าใจกลไกหรือกติกาของเมือง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ช่วยกันแนะนำและต้อนรับผู้เล่นใหม่ด้วยความเอื้อเฟื้อ",
+            "code": "R059",
+            "number": 59
+      },
+      {
+            "title": "ห้ามใช้ถ้อยคำเหยียดหยามผู้มีปัญหาด้านการสื่อสารหรือภาษา",
+            "description": "ห้ามล้อเลียนหรือดูถูกผู้เล่นที่พูดติดขัด ใช้ภาษาถิ่น หรือกำลังสื่อสารภาษาไทยได้ไม่คล่องแคล่ว",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "รับฟังและสื่อสารกันด้วยความอดทนและให้เกียรติ",
+            "code": "R060",
+            "number": 60
+      },
+      {
+            "title": "ห้ามส่งสแปมข้อความหรือเสียงรบกวนผู้อื่น",
+            "description": "ห้ามพิมพ์ข้อความซ้ำ ๆ รัว ๆ เปิดเสียงรบกวน หรือกดแตร/ส่งสัญญาณก่อกวนผู้อื่นโดยไม่มีเหตุผลในบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "หลีกเลี่ยงการสร้างความรำคาญให้แก่ผู้เล่นรอบข้าง",
+            "code": "R061",
+            "number": 61
+      },
+      {
+            "title": "ห้ามนำข้อพิพาทในเกมไปตามราวีในโซเชียลมีเดียส่วนตัว",
+            "description": "ห้ามตามไปคอมเมนต์ปั่น ป่วน หรือโจมตีผู้เล่นคนอื่นใน IG, TikTok, Facebook หรือช่องทางส่วนตัวนอกเมือง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "แยกเรื่องในเกมออกจากพื้นที่ส่วนตัวของบุคคล",
+            "code": "R062",
+            "number": 62
+      },
+      {
+            "title": "ห้ามใช้คำพูดดูถูกความสามารถในการเล่นเกมของผู้อื่น",
+            "description": "ห้ามกดค่า ดูถูก หรือพูดจาเหยียดทักษะการขับรถ การยิง หรือการสวมบทบาทของผู้เล่นอื่นในเชิงทำลายกำลังใจ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ทุกคนมีระดับทักษะและสไตล์การเล่นที่แตกต่างกัน",
+            "code": "R063",
+            "number": 63
+      },
+      {
+            "title": "ห้ามแกล้งทำเป็นไม่เข้าใจเพื่อยืดเยื้อหรือก่อกวนคู่สนทนา",
+            "description": "ห้ามแกล้งทำเป็นไม่รู้เรื่องหรือเล่นแง่เพื่อกวนประสาท ทำให้เสียเวลา หรือหลีกเลี่ยงบทบาทโดยเจตนา",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สื่อสารตรงไปตรงมาและรักษาจังหวะบทบาทให้ลื่นไหล",
+            "code": "R064",
+            "number": 64
+      },
+      {
+            "title": "ห้ามเปิดเผยภาพหรือคลิปส่วนตัวที่ไม่ได้รับอนุญาต",
+            "description": "ห้ามนำภาพถ่าย คลิปวิดีโอ หรือข้อมูลส่วนตัวของผู้เล่นอื่นมาเผยแพร่โดยไม่ได้รับความยินยอมจากเจ้าของข้อมูล",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "เคารพสิทธิในข้อมูลส่วนบุคคลอย่างเคร่งครัด",
+            "code": "R065",
+            "number": 65
+      },
+      {
+            "title": "ห้ามใช้คำพูดในเชิงข่มเหงผู้ปฏิบัติหน้าที่ในเมือง",
+            "description": "ห้ามด่าทอ ดูถูก หรือข่มเหงผู้ที่ทำหน้าที่ดูแลความสงบ การแพทย์ หรือบริการต่าง ๆ ในเมืองด้วยถ้อยคำหยาบคาย",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "สามารถโต้แย้งหรือร้องเรียนได้ตามช่องทางและกติกาที่เหมาะสม",
+            "code": "R066",
+            "number": 66
+      },
+      {
+            "title": "ห้ามสร้างกลุ่มหรือห้องพูดคุยเพื่อซุบซิบว่าร้ายหรือกลั่นแกล้ง",
+            "description": "ห้ามตั้งกลุ่มหรือห้องสนทนาเพื่อรวมตัวนินทา ว่าร้าย วางแผนกลั่นแกล้ง หรือสร้างความแตกแยกให้ผู้เล่นอื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ส่งเสริมบรรยากาศชุมชนที่เปิดกว้างและเป็นมิตร",
+            "code": "R067",
+            "number": 67
+      },
+      {
+            "title": "ห้ามใช้คำพูดประชดประชันรุนแรงเพื่อยั่วยุให้เกิดเรื่อง",
+            "description": "ห้ามใช้ถ้อยคำเสียดสี ประชดประชัน หรือยั่วยุอย่างต่อเนื่องเพื่อบีบให้อีกฝ่ายตอบโต้รุนแรงหรือทำผิดกฎ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การยั่วยุให้ผู้อื่นผิดกฎถือเป็นการสร้างความวุ่นวายในชุมชน",
+            "code": "R068",
+            "number": 68
+      },
+      {
+            "title": "ห้ามล้อเลียนอาการแพนิค ความเครียด หรือภาวะทางอารมณ์",
+            "description": "ห้ามล้อเลียนหรือพูดจาซ้ำเติมเมื่อผู้เล่นอื่นแสดงออกว่าเครียด ไม่สบายใจ หรือต้องการพักจากการเล่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ให้เกียรติสภาพจิตใจและความรู้สึกของเพื่อนร่วมเล่น",
+            "code": "R069",
+            "number": 69
+      },
+      {
+            "title": "ห้ามใช้ถ้อยคำเหยียดหยามความแตกต่างทางวัฒนธรรมหรือภูมิภาค",
+            "description": "ห้ามดูถูกหรือล้อเลียนวิถีชีวิต วัฒนธรรม หรือภูมิลำเนาของผู้เล่นคนอื่นในทุกกรณี",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ความหลากหลายของผู้เล่นช่วยเติมเต็มสีสันให้เมือง",
+            "code": "R070",
+            "number": 70
+      },
+      {
+            "title": "ห้ามทำตัวเป็นศาลเตี้ยตัดสินและประจานผู้อื่นเอง",
+            "description": "เมื่อพบผู้กระทำผิด ห้ามนำไปประจานหรือตัดสินลงโทษกันเองในที่สาธารณะ ให้ส่งหลักฐานให้แอดมินตรวจสอบ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การประจานกันเองมักลุกลามเป็นความขัดแย้งบานปลาย",
+            "code": "R071",
+            "number": 71
+      },
+      {
+            "title": "ห้ามใช้คำพูดดูหมิ่นศักดิ์ศรีความเป็นมนุษย์ทุกรูปแบบ",
+            "description": "ห้ามใช้ถ้อยคำที่ลดทอนคุณค่าหรือศักดิ์ศรีความเป็นมนุษย์ของผู้เล่นอื่น ไม่ว่าจะอยู่ในบทบาทหรือนอกบทบาท",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "การให้เกียรติซึ่งกันและกันคือรากฐานสำคัญของชุมชน",
+            "code": "R072",
+            "number": 72
+      },
+      {
+            "title": "ห้ามเพิกเฉยต่อการคุกคามเมื่อเห็นเหตุการณ์ต่อหน้า",
+            "description": "ห้ามร่วมผสมโรง ซ้ำเติม หรือยุยงให้เกิดการคุกคามผู้เล่นอื่น หากพบเห็นการละเมิดรุนแรงให้แจ้งทีมงานแอดมิน",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ร่วมกันดูแลพื้นที่การเล่นให้ปลอดภัยสำหรับทุกคน",
+            "code": "R073",
+            "number": 73
+      },
+      {
+            "title": "ห้ามใช้คำพูดข่มขู่ให้ผู้เล่นอื่นออกจากเมือง",
+            "description": "ห้ามไล่ กดดัน หรือข่มขู่ให้ผู้เล่นอื่นเลิกเล่นหรือออกจากเมืองเพราะความไม่พอใจส่วนตัว",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ทุกคนมีสิทธิเข้าเล่นและใช้ชีวิตในเมืองภายใต้กฎเดียวกัน",
+            "code": "R074",
+            "number": 74
+      },
+      {
+            "title": "ห้ามนำความขัดแย้งส่วนตัวมาทำลายบรรยากาศส่วนรวม",
+            "description": "ห้ามลากเรื่องบาดหมางส่วนตัวเข้ามาปะปนจนทำให้กิจกรรม กลุ่ม หรือพื้นที่ส่วนรวมของเมืองเสียบรรยากาศ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "แยกแยะปัญหาส่วนตัวออกจากพื้นที่ส่วนรวมให้ชัดเจน",
+            "code": "R075",
+            "number": 75
+      },
+      {
+            "title": "ให้เกียรติกลุ่ม LGBTQ+ และความหลากหลายทางเพศ",
+            "description": "พลเมืองทุกคนต้องให้เกียรติ เคารพ และปฏิบัติต่อผู้เล่นกลุ่ม LGBTQ+ ด้วยความเท่าเทียม ห้ามดูถูก เหยียดหยาม หรือกีดกันด้วยอัตลักษณ์ทางเพศ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ความหลากหลายทางเพศเป็นสิ่งที่เมืองเคารพและสนับสนุนให้อยู่ร่วมกันอย่างปลอดภัย",
+            "code": "R076",
+            "number": 76
+      },
+      {
+            "title": "ห้ามใช้คำเหยียดเพศหรือคำเรียกเชิงลบต่อ LGBTQ+ (Homophobia / Transphobia)",
+            "description": "ห้ามใช้ถ้อยคำเหยียดหยาม ล้อเลียน หรือดูถูกเพศสภาพ เพศวิถี หรือตัวตนของกลุ่ม LGBTQ+ ทั้งใน IC และ OOC",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "การเหยียดเพศหรือทรานส์โฟเบียถือเป็นการละเมิดกฎด้านการให้เกียรติอย่างรุนแรง",
+            "code": "R077",
+            "number": 77
+      },
+      {
+            "title": "เคารพคำสรรพนามและตัวตนที่ตัวละครหรือผู้เล่นเลือกใช้",
+            "description": "ให้เกียรติคำเรียกขาน สรรพนาม และตัวตนทางเพศที่ผู้เล่นหรือตัวละครระบุไว้ ห้ามจงใจเรียกผิดเพื่อล้อเลียนหรือยั่วเย้า",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "หากเผลอเรียกผิดโดยไม่ตั้งใจ ให้ขอโทษและปรับให้ถูกต้องอย่างสุภาพ",
+            "code": "R078",
+            "number": 78
+      },
+      {
+            "title": "ห้ามล้อเลียนเสียงหรือกิริยาท่าทางที่เกี่ยวกับเพศสภาพ",
+            "description": "ห้ามดัดเสียง ล้อเลียนน้ำเสียง ท่าทาง หรือบุคลิกของกลุ่ม LGBTQ+ ในเชิงล้อเลียน เยาะเย้ย หรือดูถูกเหยียดหยาม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "สามารถสวมบทบาทตัวละครที่หลากหลายได้ตามธรรมชาติโดยไม่ดูถูกใคร",
+            "code": "R079",
+            "number": 79
+      },
+      {
+            "title": "ห้ามคุกคามหรือลวนลามทางเพศต่อผู้เล่น LGBTQ+",
+            "description": "ห้ามใช้คำพูดลามก แซวเชิงเพศอย่างไม่เหมาะสม หรือกระทำการคุกคามทางเพศต่อผู้เล่น LGBTQ+ ไม่ว่าในสถานการณ์ใด",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง",
+                  "ปรับ 500,000"
+            ],
+            "note": "ความยินยอมและขอบเขตส่วนบุคคลต้องมาก่อนเสมอ",
+            "code": "R080",
+            "number": 80
+      },
+      {
+            "title": "ห้ามตั้งคำถามละลาบละล้วงเรื่องอวัยวะหรือสรีระทางเพศ",
+            "description": "ห้ามถามคำถามส่วนตัวเชิงล่วงละเมิดเกี่ยวกับสรีระ การผ่าตัด หรือเรื่องทางเพศของผู้อื่นทั้งในเกมและนอกเกม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "รักษาขอบเขตความเป็นส่วนตัวและมารยาทในการสนทนา",
+            "code": "R081",
+            "number": 81
+      },
+      {
+            "title": "ห้ามกีดกันไม่ให้เข้ากลุ่ม งาน หรือบทบาทเพราะเพศสภาพ",
+            "description": "ห้ามปฏิเสธการรับเข้ากลุ่ม ทีม หรือบทบาทต่าง ๆ เพียงเพราะผู้เล่นเป็น LGBTQ+ หรือมีความหลากหลายทางเพศ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การคัดเลือกบทบาทควรพิจารณาจากความเหมาะสมและความสามารถในการเล่น",
+            "code": "R082",
+            "number": 82
+      },
+      {
+            "title": "ห้ามใช้เพศสภาพของผู้อื่นเป็นมุกตลกเชิงดูถูกเหยียดหยาม",
+            "description": "ห้ามนำตัวตนหรือเพศสภาพของ LGBTQ+ มาทำเป็นมุกตลกที่สร้างความอับอาย ลดทอนคุณค่า หรือทำให้ผู้อื่นรู้สึกด้อยกว่า",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ความตลกต้องไม่สร้างบาดแผลหรือความรู้สึกถูกเหยียดหยามให้ผู้อื่น",
+            "code": "R083",
+            "number": 83
+      },
+      {
+            "title": "ห้ามแสดงความเกลียดชังต่อกิจกรรมหรือสัญลักษณ์ของ LGBTQ+",
+            "description": "ห้ามก่อกวน ทำลาย หรือแสดงความเกลียดชังต่อการจัดกิจกรรม การแต่งกาย หรือสัญลักษณ์ที่สื่อถึงความหลากหลายทางเพศ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "หากไม่สนใจเข้าร่วม สามารถหลีกเลี่ยงได้โดยไม่ต้องไปก่อกวน",
+            "code": "R084",
+            "number": 84
+      },
+      {
+            "title": "ห้ามตั้งข้อสงสัยหรือโจมตีตัวตนของ LGBTQ+ ในเชิงลบ",
+            "description": "ห้ามวิพากษ์วิจารณ์ โจมตี หรือตั้งคำถามในเชิงเหยียดหยามต่อการแสดงออกทางเพศของผู้อื่นทั้งในเมืองและแชทชุมชน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "เคารพสิทธิในการแสดงออกอย่างสร้างสรรค์ของทุกคน",
+            "code": "R085",
+            "number": 85
+      },
+      {
+            "title": "ห้ามบังคับให้ตัวละครเปลี่ยนเพศหรือบทบาทตามความชอบส่วนตัวของผู้เล่นอื่น",
+            "description": "ห้ามกดดันหรือบังคับให้ผู้เล่นอื่นปรับเปลี่ยนตัวตนหรือบทบาททางเพศของตัวละครตามใจตนเอง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เจ้าของตัวละครมีสิทธิกำหนดทิศทางและตัวตนของตัวละครตนเอง",
+            "code": "R086",
+            "number": 86
+      },
+      {
+            "title": "ห้ามนำเรื่องเพศสภาพมาใช้โจมตีเมื่อเกิดความขัดแย้งในเกม",
+            "description": "เมื่อทะเลาะหรือขัดแย้งกันในบทบาท ห้ามหยิบยกเรื่องเพศสภาพหรือความเป็น LGBTQ+ ขึ้นมาด่าทอหรือโจมตีอีกฝ่าย",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "แก้ไขความขัดแย้งตามเหตุการณ์และกติกาของบทบาทเท่านั้น",
+            "code": "R087",
+            "number": 87
+      },
+      {
+            "title": "ห้ามใช้คำเปรียบเทียบในเชิงดูถูกเกี่ยวกับเพศวิถี",
+            "description": "ห้ามใช้คำเปรียบเปรยหรือคำพังเพยที่สื่อถึงความน่ารังเกียจหรือความด้อยค่าเกี่ยวกับรสนิยมหรือเพศวิถีของผู้อื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "เลือกใช้ถ้อยคำที่สุภาพและเคารพความแตกต่าง",
+            "code": "R088",
+            "number": 88
+      },
+      {
+            "title": "ห้ามคุกคามทางข้อความหรือ DM เกี่ยวกับเรื่องเพศ",
+            "description": "ห้ามส่งข้อความส่วนตัวเชิงลวนลาม คุกคาม หรือสร้างความไม่สบายใจเกี่ยวกับเรื่องเพศให้ผู้เล่นคนอื่น",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "หากพบการคุกคามให้บันทึกหลักฐานและแจ้งทีมงานทันที",
+            "code": "R089",
+            "number": 89
+      },
+      {
+            "title": "ห้ามเหมารวมหรือสร้างภาพจำในเชิงลบต่อกลุ่ม LGBTQ+",
+            "description": "ห้ามเหมารวมหรือกล่าวหากลุ่ม LGBTQ+ ในแง่ลบโดยไม่มีมูลความจริงหรือเพื่อสร้างความเกลียดชัง",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "มองผู้เล่นแต่ละคนจากพฤติกรรมและการสวมบทบาทจริง",
+            "code": "R090",
+            "number": 90
+      },
+      {
+            "title": "เคารพพื้นที่ปลอดภัยของเพื่อนร่วมเมืองทุกเพศทุกวัย",
+            "description": "ร่วมกันรักษาบรรยากาศที่เป็นมิตรและปลอดภัย เพื่อให้ผู้เล่นทุกเพศสามารถสวมบทบาทได้อย่างมั่นใจและสบายใจ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "พื้นที่การเล่นที่ดีเกิดจากความร่วมมือของทุกคนในเมือง",
+            "code": "R091",
+            "number": 91
+      },
+      {
+            "title": "ห้ามแอบอ้างหรือสวมรอยเป็น LGBTQ+ เพื่อกลั่นแกล้งหรือปั่นป่วน",
+            "description": "ห้ามสร้างตัวตนหรือบทบาทปลอมเพื่อเข้าไปก่อกวน ปั่นความแตกแยก หรือใส่ร้ายกลุ่ม LGBTQ+ หรือผู้เล่นอื่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "การสวมบทบาทต้องตั้งอยู่บนความสร้างสรรค์และเคารพผู้อื่น",
+            "code": "R092",
+            "number": 92
+      },
+      {
+            "title": "ห้ามเผยแพร่ข้อมูลหรือรูปภาพที่เกี่ยวข้องกับเพศสภาพของผู้อื่นโดยไม่ได้รับอนุญาต",
+            "description": "ห้ามนำภาพถ่าย เสียง หรือข้อมูลส่วนตัวที่เปิดเผยตัวตนทางเพศของบุคคลอื่นไปเผยแพร่ต่อโดยไม่ได้รับความยินยอม",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "คุ้มครองความเป็นส่วนตัวของสมาชิกทุกคนอย่างเคร่งครัด",
+            "code": "R093",
+            "number": 93
+      },
+      {
+            "title": "ห้ามสวมบทบาทอมตะหรือไร้ความรู้สึก (No Fail RP / Immortal RP)",
+            "description": "ตัวละครต้องแสดงปฏิกิริยาต่ออาการบาดเจ็บ อันตราย ความเจ็บปวด หรือสถานการณ์กดดันอย่างสมเหตุสมผลตามความเป็นจริง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การไม่แสดงอาการเจ็บปวดเมื่อถูกทำร้ายหรือประสบอุบัติเหตุถือว่าหลุดความสมจริง",
+            "code": "R094",
+            "number": 94
+      },
+      {
+            "title": "ห้ามพูดคุยหรือสื่อสารขณะสลบหรือหมดสติ (No Talking While Unconscious)",
+            "description": "เมื่อตัวละครหมดสติหรือสลบ ห้ามพูดคุย สั่งการ หรือส่งข้อมูลให้ผู้อื่นจนกว่าจะได้รับการช่วยเหลือและฟื้นคืนสติตามบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "รอให้กระบวนการปฐมพยาบาลหรือการฟื้นคืนสติเสร็จสิ้นก่อนจึงดำเนินบทบาทต่อ",
+            "code": "R095",
+            "number": 95
+      },
+      {
+            "title": "ห้ามใช้คำสั่งหรือการกระทำนอกบทบาทระหว่างเจรจา (No Power-Emote)",
+            "description": "ห้ามใช้คำบรรยายหรือการกระทำที่บังคับผลลัพธ์ฝ่ายตรงข้ามฝ่ายเดียวโดยไม่เปิดโอกาสให้ตอบโต้หรือเล่นตามสถานการณ์",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เปิดพื้นที่ให้ทั้งสองฝ่ายได้โต้ตอบและสร้างบทบาทร่วมกัน",
+            "code": "R096",
+            "number": 96
+      },
+      {
+            "title": "ห้ามนำความทรงจำของตัวละครเก่ามาใช้กับตัวละครใหม่ (New Life Rule)",
+            "description": "หากสร้างตัวละครใหม่หรือเริ่มต้นเส้นเรื่องใหม่ ตัวละครใหม่ต้องเริ่มต้นจากจุดที่สมเหตุสมผลและไม่นำความแค้นหรือข้อมูลลับเดิมมาใช้",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "แยกเรื่องราวของแต่ละตัวละครให้ชัดเจน",
+            "code": "R097",
+            "number": 97
+      },
+      {
+            "title": "ห้ามจำหน้าหรือชื่อตัวละครที่สวมหน้ากากปิดบังใบหน้า",
+            "description": "หากตัวละครสวมหน้ากากหรือปกปิดใบหน้าอย่างชัดเจน ห้ามระบุตัวตน ชื่อ หรือใบหน้าของอีกฝ่ายโดยไม่มีเหตุผลหรือเบาะแสในบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สังเกตการแต่งกาย น้ำเสียง หรือบริบทในเกมอย่างมีเหตุผล",
+            "code": "R098",
+            "number": 98
+      },
+      {
+            "title": "ห้ามวิ่งหนีหรือหลบเข้าเขตปลอดภัยทันทีเมื่อถูกจี้หรือเผชิญหน้า",
+            "description": "เมื่อตกอยู่ในสถานการณ์ถูกจี้ ถูกควบคุมตัว หรือเผชิญหน้าในบทบาท ห้ามวิ่งหนีอย่างไร้สติหรือหนีเข้าพื้นที่ปลอดภัยเพื่อตัดบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ประเมินความปลอดภัยของตัวละครตามความเป็นจริงเสมอ",
+            "code": "R099",
+            "number": 99
+      },
+      {
+            "title": "ห้ามใช้ยานพาหนะปีนป่ายหรือขับในจุดที่ไม่สมเหตุสมผล (No Car Surfing / Unrealistic Driving)",
+            "description": "ห้ามขับรถขึ้นบันได ขับขึ้นที่สูงชันผิดธรรมชาติ ยืนเกาะหลังคารถขณะขับเร็ว หรือขับขี่แบบฝืนกฎฟิสิกส์เกินจริง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ขับขี่และใช้งานยานพาหนะให้สอดคล้องกับสภาพถนนและบทบาท",
+            "code": "R100",
+            "number": 100
+      },
+      {
+            "title": "ห้ามกระโดดจากที่สูงหรือทำร้ายตัวเองเพื่อหนีบทบาท (Suicide RP / Cop Baiting)",
+            "description": "ห้ามกระโดดตึก พุ่งชนสิ่งกีดขวาง หรือทำร้ายตัวเองเพื่อหนีการจับกุม หนีบทบาท หรือเรียกความสนใจโดยไม่มีเหตุผลรองรับ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "เล่นตามสถานการณ์และหาทางออกในบทบาทอย่างสมเหตุสมผล",
+            "code": "R101",
+            "number": 101
+      },
+      {
+            "title": "ห้ามยั่วยุเจ้าหน้าที่หรือผู้เล่นอื่นเพื่อลากเข้าสู่การปะทะโดยไม่มีเหตุ (Baiting)",
+            "description": "ห้ามขับรถปาดหน้า เบิ้ลเครื่อง ยิงปืน หรือยั่วยุซ้ำ ๆ เพื่อล่อให้เจ้าหน้าที่หรือผู้เล่นอื่นไล่ตามหรือยิงโดยไม่มีบทบาทแท้จริง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ทุกการปะทะหรือการเผชิญหน้าควรมีเรื่องราวและบทบาทสนับสนุน",
+            "code": "R102",
+            "number": 102
+      },
+      {
+            "title": "ห้ามใช้คำพูดหรือท่าทางล้อเลียนอาการบาดเจ็บหรือการแพทย์",
+            "description": "ห้ามขัดขวาง ก่อกวน หรือพูดจาดูถูกเจ้าหน้าที่แพทย์และผู้ป่วยในระหว่างการช่วยเหลือหรือรักษาพยาบาล",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ให้เกียรติบทบาทการช่วยเหลือและรักษาชีวิตในเมือง",
+            "code": "R103",
+            "number": 103
+      },
+      {
+            "title": "ห้ามสวมบทบาทก่อการร้ายหรือความรุนแรงเกินขอบเขตเมือง",
+            "description": "ห้ามสวมบทบาทที่เกี่ยวข้องกับการก่อการร้าย ความรุนแรงขั้นสุดโต่ง หรือเนื้อหาที่ขัดต่อความเหมาะสมและกฎของเมือง",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "รักษาขอบเขตของบทบาทอาชญากรรมและเหตุการณ์ให้เหมาะสมกับเมือง",
+            "code": "R104",
+            "number": 104
+      },
+      {
+            "title": "ห้ามสลับบทบาทไปมาระหว่างพลเมืองกับอาชญากรในเวลาเดียวกัน",
+            "description": "ห้ามเล่นบทบาทสองฝั่งในเวลาเดียวกันเพื่อส่งข่าว เอื้อประโยชน์ หรือทำลายแผนการของอีกฝ่าย",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "รักษาความซื่อสัตย์ต่อบทบาทและเส้นเรื่องที่เลือกเล่น",
+            "code": "R105",
+            "number": 105
+      },
+      {
+            "title": "ห้ามนำข้อมูลจากวิทยุหรือกลุ่มสื่อสารที่ตัวละครไม่ได้พกพาหรือไม่ได้ยิน",
+            "description": "ตัวละครจะรับรู้ข้อมูลได้เฉพาะจากช่องทางสื่อสารที่ใช้งานอยู่ในสถานการณ์นั้น ๆ เท่านั้น",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ห้ามนำข้อมูลจากกลุ่มภายนอกที่ตัวละครไม่อยู่ในเหตุการณ์มาใช้",
+            "code": "R106",
+            "number": 106
+      },
+      {
+            "title": "ห้ามใช้เสียงเพลงหรือเสียงประกอบรบกวนบทสนทนาในเกม",
+            "description": "ห้ามเปิดเพลงเสียงดังหรือเปิดเสียงรบกวนผ่านไมโครโฟนทับบทสนทนาของผู้เล่นอื่นในบริเวณใกล้เคียง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "หากต้องการเปิดเพลงในบทบาท ให้ใช้เฉพาะพื้นที่และจังหวะที่เหมาะสม",
+            "code": "R107",
+            "number": 107
+      },
+      {
+            "title": "ห้ามเดินทะลุหรือเบียดแทรกผู้เล่นอื่นเพื่อขัดขวางบทบาท",
+            "description": "ห้ามเดินแทรกกลางวงสนทนา วิ่งชน หรือยืนบังเพื่อขัดจังหวะการพูดคุยหรือการเล่นบทบาทของผู้อื่น",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "รักษาระยะห่างและจังหวะการเข้ามีส่วนร่วมอย่างสุภาพ",
+            "code": "R108",
+            "number": 108
+      },
+      {
+            "title": "ห้ามขัดขวางการรับส่งผู้เล่นหรือการช่วยเหลือฉุกเฉินโดยไม่มีเหตุ",
+            "description": "ห้ามจอดรถขวางทาง ดักยิง หรือรบกวนรถพยาบาล รถเจ้าหน้าที่ หรือผู้ที่กำลังช่วยเหลือผู้บาดเจ็บโดยไม่มีบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เคารพกติกาการช่วยเหลือและการดำเนินเหตุการณ์ในเมือง",
+            "code": "R109",
+            "number": 109
+      },
+      {
+            "title": "ห้ามปล้นหรือเอาเปรียบผู้เล่นที่กำลังมีปัญหาการเชื่อมต่อหรือค้าง",
+            "description": "หากพบผู้เล่นที่ตัวละครค้าง หลุด หรือไม่สามารถควบคุมได้ ห้ามฉวยโอกาสปล้น ทำร้าย หรือเอาเปรียบ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "รอให้สถานการณ์กลับสู่ปกติหรือแจ้งแอดมินช่วยเหลือ",
+            "code": "R110",
+            "number": 110
+      },
+      {
+            "title": "ห้ามใช้คำพูดหยาบหรือหลุดบทบาทเมื่อเกิดความผิดพลาดในเกม",
+            "description": "หากเกิดบั๊กหรือความผิดพลาดทางเทคนิค ให้แจ้งหรือดำเนินการตามขั้นตอนที่กำหนด ห้ามด่าทอหรือโวยวายใส่ผู้เล่นอื่น",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "รักษาสติและแก้ไขปัญหาด้วยความใจเย็น",
+            "code": "R111",
+            "number": 111
+      },
+      {
+            "title": "ห้ามทำตัวเป็นฮีโร่เหนือจริงในสถานการณ์ที่เสียเปรียบอย่างมาก",
+            "description": "เมื่อตกอยู่ในวงล้อมหรือเผชิญหน้ากับผู้มีอาวุธครบมือในระยะประชิด ให้แสดงความระมัดระวังตามความเป็นจริง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "คำนึงถึงความปลอดภัยและขีดจำกัดของตัวละครเสมอ",
+            "code": "R112",
+            "number": 112
+      },
+      {
+            "title": "ห้ามลืมบทบาทของตนเองเมื่อเกิดเหตุการณ์ไม่คาดฝัน",
+            "description": "แม้เหตุการณ์จะพลิกผันหรือไม่ได้ดั่งใจ ให้คงการสวมบทบาทของตัวละครต่อไปจนกว่าสถานการณ์จะคลี่คลาย",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ความยืดหยุ่นในการเล่นช่วยให้บทบาทสนุกและต่อเนื่อง",
+            "code": "R113",
+            "number": 113
+      },
+      {
+            "title": "ห้ามใช้คำสั่งหรือช่องทางสื่อสารผิดประเภทระหว่างทำบทบาท",
+            "description": "ห้ามใช้ช่องทางแจ้งเหตุหรือช่องทางประกาศของเมืองเพื่อพูดคุยเล่น พิมพ์หยอกล้อ หรือส่งข้อความไร้สาระ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ใช้แต่ละช่องทางให้ตรงตามวัตถุประสงค์ที่กำหนด",
+            "code": "R114",
+            "number": 114
+      },
+      {
+            "title": "ห้ามทำลายรถหรือทรัพย์สินของผู้อื่นโดยไม่มีเหตุผลรองรับ",
+            "description": "ห้ามทุบรถ ยิงยาง หรือทำลายทรัพย์สินของผู้เล่นอื่นเล่น ๆ โดยไม่มีบทบาทหรือความขัดแย้งที่สมเหตุสมผล",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การสร้างความเสียหายต่อทรัพย์สินควรมีที่มาที่ไปชัดเจน",
+            "code": "R115",
+            "number": 115
+      },
+      {
+            "title": "ห้ามจอดรถกีดขวางทางเข้าออกสำคัญของเมืองโดยไม่มีบทบาท",
+            "description": "ห้ามนำรถไปจอดขวางหน้าโรงพยาบาล สถานีตำรวจ จุดเกิด หรือทางสัญจรหลักโดยไม่มีเหตุผลในบทบาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ช่วยกันรักษาความเรียบร้อยของการจราจรในเมือง",
+            "code": "R116",
+            "number": 116
+      },
+      {
+            "title": "ห้ามใช้คำพูดหรือท่าทางดูถูกบทบาทการทำมาหากินของผู้อื่น",
+            "description": "ห้ามดูถูกหรือเยาะเย้ยผู้เล่นที่สวมบทบาทพนักงานเก็บขยะ ส่งของ ช่าง หรืออาชีพพื้นฐานต่าง ๆ ในเมือง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ทุกบทบาทอาชีพมีคุณค่าและสร้างชีวิตชีวาให้แก่เมือง",
+            "code": "R117",
+            "number": 117
+      },
+      {
+            "title": "ห้ามรีบเร่งหรือเร่งรัดผู้อื่นให้เล่นบทบาทตามใจตนเอง",
+            "description": "ให้เวลาคู่บทบาทในการตอบสนอง พูดคุย หรือดำเนินเรื่องตามจังหวะที่เหมาะสม ห้ามเร่งเร้าหรือตัดบทอย่างไร้มารยาท",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การสื่อสารที่ดีช่วยให้บทบาทลึกซึ้งและสนุกยิ่งขึ้น",
+            "code": "R118",
+            "number": 118
+      },
+      {
+            "title": "ห้ามนำเรื่องนอกเมืองมาตัดสินบทบาทของตัวละคร",
+            "description": "ห้ามนำความรู้สึกส่วนตัว ความสนิทสนม หรือความไม่ชอบหน้าในชีวิตจริงมาใช้ตัดสินใจแทนตัวละครในเกม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ให้ตัวละครตัดสินใจจากข้อมูลและเหตุการณ์ในโลกของเกม",
+            "code": "R119",
+            "number": 119
+      },
+      {
+            "title": "ห้ามใช้คำพูดดูถูกผู้เล่นที่เลือกสวมบทบาทตัวละครเพศตรงข้ามหรือเพศทางเลือก",
+            "description": "ผู้เล่นมีอิสระในการสวมบทบาทตัวละครที่หลากหลาย ห้ามล้อเลียนหรือดูถูกผู้เล่นจากเพศของตัวละคร",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "สวมบทบาทอย่างสร้างสรรค์และให้เกียรติทุกตัวละคร",
+            "code": "R120",
+            "number": 120
+      },
+      {
+            "title": "ห้ามวางแผนหรือนัดหมายนอกเกมเพื่อดักโจมตีโดยไม่มีบทบาท",
+            "description": "ห้ามใช้ช่องทางภายนอกนัดแนะกันเพื่อเข้าไปดักทำร้ายหรือก่อกวนผู้เล่นอื่นโดยไม่มีเหตุการณ์หรือบทบาทรองรับ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "การนัดหมายเพื่อทำบทบาทต้องอยู่บนพื้นฐานของเรื่องราวที่สมเหตุสมผล",
+            "code": "R121",
+            "number": 121
+      },
+      {
+            "title": "ห้ามใช้คำพูดข่มขู่หรือบังคับให้ผู้เล่นอื่นยอมจำนนโดยไม่มีบทบาท",
+            "description": "ห้ามใช้วาจาข่มขู่หรือบังคับให้อีกฝ่ายยอมแพ้หรือยอมมอบของโดยขาดเหตุผลและจังหวะบทบาทที่เหมาะสม",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สร้างสถานการณ์การเจรจาหรือเผชิญหน้าอย่างสมเหตุสมผล",
+            "code": "R122",
+            "number": 122
+      },
+      {
+            "title": "ห้ามขัดขวางการดำเนินคดีหรือกระบวนการในบทบาทโดยไม่มีเหตุ",
+            "description": "ห้ามแทรกแซงหรือก่อกวนสถานการณ์การสอบสวน การเจรจา หรือการปฏิบัติหน้าที่ของฝ่ายต่าง ๆ โดยไม่มีบทบาทเกี่ยวข้อง",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "เคารพพื้นที่และบทบาทของผู้ที่กำลังดำเนินเรื่องอยู่",
+            "code": "R123",
+            "number": 123
+      },
+      {
+            "title": "ห้ามใช้คำพูดล้อเลียนการสวมบทบาทที่ตั้งใจหรือจริงจัง",
+            "description": "ห้ามหัวเราะเยาะหรือพูดจาดูถูกผู้เล่นที่ตั้งใจสวมบทบาทอย่างจริงจังและสุภาพ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "สนับสนุนผู้เล่นที่ตั้งใจสร้างคุณภาพของ Roleplay",
+            "code": "R124",
+            "number": 124
+      },
+      {
+            "title": "ห้ามทิ้งตัวละครค้างไว้ในพื้นที่สาธารณะเป็นเวลานานโดยไม่แจ้ง",
+            "description": "หากต้องพักหรือออกห่างจากหน้าจอชั่วคราว ให้นำตัวละครไปยังจุดที่ปลอดภัยหรือเหมาะสมและไม่สร้างความเกะกะ",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ป้องกันการเกิดเหตุไม่คาดฝันกับตัวละครที่ไม่ได้ควบคุม",
+            "code": "R125",
+            "number": 125
+      },
+      {
+            "title": "ห้ามโฆษณาเซิร์ฟเวอร์หรือชักชวนผู้เล่นย้ายไปที่อื่น",
+            "description": "ห้ามโฆษณาประชาสัมพันธ์เซิร์ฟเวอร์อื่น ส่งลิงก์เชิญ หรือชักชวนผู้เล่นในเมืองและดิสคอร์ดให้ย้ายไปเล่นที่อื่น",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "เคารพพื้นที่และชุมชนของเมืองอย่างเคร่งครัด",
+            "code": "R126",
+            "number": 126
+      },
+      {
+            "title": "ห้ามเผยแพร่ลิงก์อันตราย ไวรัส หรือฟิชชิง",
+            "description": "ห้ามส่งลิงก์แปลกปลอม ไฟล์ต้องสงสัย เว็บไซต์หลอกลวง หรือลิงก์ที่อาจขโมยข้อมูลบัญชีและทรัพย์สินของผู้เล่น",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "ดูแลความปลอดภัยของบัญชีและข้อมูลผู้เล่นทุกคน",
+            "code": "R127",
+            "number": 127
+      },
+      {
+            "title": "ห้ามแอบอัดเสียงหรือบันทึกการประชุมทีมงานโดยไม่ได้รับอนุญาต",
+            "description": "ห้ามบันทึกเสียงหรือภาพการพูดคุยภายในห้องทีมงาน การประชุมแอดมิน หรือการชี้แจงแบบปิดเพื่อนำไปเผยแพร่",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "รักษาความลับและกระบวนการทำงานของทีมงาน",
+            "code": "R128",
+            "number": 128
+      },
+      {
+            "title": "ห้ามแจ้งความเท็จหรือสร้างหลักฐานปลอมเพื่อใส่ร้ายผู้อื่น",
+            "description": "ห้ามตัดต่อ แต่งเรื่อง หรือส่งหลักฐานเท็จเพื่อใส่ร้ายผู้เล่นคนอื่นหรือทำให้ผู้อื่นได้รับโทษอย่างไม่เป็นธรรม",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ผู้ที่แจ้งความเท็จจะได้รับบทลงโทษตามความรุนแรงของเรื่อง",
+            "code": "R129",
+            "number": 129
+      },
+      {
+            "title": "ห้ามเร่งรัดหรือกดดันแอดมินให้ตรวจเคสเร็วกว่าปกติ",
+            "description": "ทีมงานตรวจสอบเรื่องร้องเรียนตามลำดับคิวและความซับซ้อนของหลักฐาน ห้ามทวงถามหรือเร่งรัดซ้ำ ๆ จนรบกวนการทำงาน",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "โปรดรอการตรวจสอบอย่างละเอียดและเป็นธรรมจากทีมงาน",
+            "code": "R130",
+            "number": 130
+      },
+      {
+            "title": "ห้ามตั้งกระทู้หรือโพสต์โจมตีทีมงานในพื้นที่สาธารณะ",
+            "description": "หากมีข้อสงสัยหรือคำร้องเรียน ให้แจ้งผ่านระบบหรือช่องทางที่กำหนด ห้ามโพสต์ด่าทอหรือโจมตีแอดมินในที่สาธารณะ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "ใช้ช่องทางอย่างเป็นทางการเพื่อให้เรื่องได้รับการพิจารณาอย่างถูกต้อง",
+            "code": "R131",
+            "number": 131
+      },
+      {
+            "title": "ห้ามใช้คำพูดหยาบคายในช่องประกาศหรือห้องข่าวสาร",
+            "description": "รักษาความสุภาพและความเรียบร้อยในทุกช่องทางการสื่อสารของเมือง โดยเฉพาะห้องประกาศ กติกา และข่าวสาร",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "สื่อสารอย่างชัดเจนและเป็นมืออาชีพ",
+            "code": "R132",
+            "number": 132
+      },
+      {
+            "title": "ห้ามสแปมรูปภาพ สติกเกอร์ หรืออีโมจิในห้องแชท",
+            "description": "ห้ามส่งสติกเกอร์ รูปภาพ หรืออีโมจิจำนวนมากติดต่อกันจนทำให้แชทเลื่อนเร็วหรือรบกวนการอ่านของผู้อื่น",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ใช้ฟีเจอร์โต้ตอบอย่างพอดีและเหมาะสม",
+            "code": "R133",
+            "number": 133
+      },
+      {
+            "title": "ห้ามใช้ชื่อตัวละครหรือชื่อเล่นที่ไม่เหมาะสมหรือหยาบคาย",
+            "description": "ห้ามตั้งชื่อตัวละครหรือชื่อที่แสดงผลในเมืองและดิสคอร์ดด้วยคำหยาบคาย ลามก พาดพิงบุพการี หรือแอบอ้างบุคคลสำคัญ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ใช้ชื่อตัวละครที่สุภาพและสอดคล้องกับบรรยากาศของเมือง",
+            "code": "R134",
+            "number": 134
+      },
+      {
+            "title": "ห้ามนำรูปภาพอนาจารหรือความรุนแรงเกินควรมาใช้เป็นรูปโปรไฟล์หรือแบนเนอร์",
+            "description": "ห้ามใช้ภาพโป๊เปลือย ภาพอนาจาร ภาพทารุณกรรม หรือภาพที่ละเมิดจริยธรรมเป็นรูปโปรไฟล์หรือภาพหน้าปกในชุมชน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "รักษาภาพลักษณ์และความเหมาะสมของพื้นที่สาธารณะ",
+            "code": "R135",
+            "number": 135
+      },
+      {
+            "title": "ห้ามใช้คำพูดเหยียดหยามผู้พิการหรือผู้มีข้อจำกัดทางร่างกาย",
+            "description": "ห้ามล้อเลียน ดูถูก หรือใช้คำพูดในเชิงเหยียดหยามผู้พิการหรือผู้ที่มีข้อจำกัดทางร่างกายและสุขภาพ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "เคารพและให้เกียรติทุกคนอย่างเท่าเทียม",
+            "code": "R136",
+            "number": 136
+      },
+      {
+            "title": "ห้ามสร้างความแตกแยกเป็นฝักฝ่ายในชุมชน",
+            "description": "ห้ามยุยง ปลุกปั่น หรือสร้างความเกลียดชังระหว่างกลุ่มผู้เล่น ก๊วน หรือแก๊งต่าง ๆ จนกระทบต่อบรรยากาศโดยรวม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "แข่งขันและสวมบทบาทกันอย่างสร้างสรรค์",
+            "code": "R137",
+            "number": 137
+      },
+      {
+            "title": "ห้ามหลอกลวงหรือฉ้อโกงผู้เล่นอื่นโดยใช้ช่องโหว่นอกระบบ",
+            "description": "ห้ามใช้วิธีการหลอกลวงนอกกติกาหรือช่องโหว่ของระบบเพื่อโกงเงิน ไอเทม หรือทรัพย์สินของผู้เล่นคนอื่น",
+            "penalties": [
+                  "ใบส้ม",
+                  "ใบแดง",
+                  "ปรับ 500,000"
+            ],
+            "note": "การโกงในบทบาทต้องอยู่ภายใต้กลไกและกติกาที่เมืองอนุญาต",
+            "code": "R138",
+            "number": 138
+      },
+      {
+            "title": "ห้ามแอบอ้างคำสั่งแอดมินเพื่อข่มขู่ผู้เล่นอื่น",
+            "description": "ห้ามกล่าวอ้างว่าแอดมินสั่งหรืออนุญาตให้ทำสิ่งใดสิ่งหนึ่งเพื่อข่มขู่หรือหลอกให้ผู้เล่นอื่นยอมทำตาม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "การแอบอ้างคำสั่งทีมงานถือเป็นการละเมิดกฎร้ายแรง",
+            "code": "R139",
+            "number": 139
+      },
+      {
+            "title": "ห้ามใช้โปรแกรมหรือสคริปต์ช่วยเล่นทุกชนิด",
+            "description": "ห้ามติดตั้งหรือใช้งานม็อด โปรแกรมช่วยเล่น มาโคร หรือเครื่องมือใด ๆ ที่ให้ผลลัพธ์เหนือผู้เล่นปกติ",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "รักษาความยุติธรรมและความเท่าเทียมในระบบเกม",
+            "code": "R140",
+            "number": 140
+      },
+      {
+            "title": "ห้ามส่งข้อความคุกคามทางตรงไปยังทีมงานหลังถูกตัดสินคดี",
+            "description": "เมื่อแอดมินชี้แจงหรือตัดสินคดีแล้ว ห้ามส่งข้อความด่าทอ โต้เถียงซ้ำ หรือกดดันทีมงานในช่องทางส่วนตัว",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "หากต้องการยื่นอุทธรณ์ ให้ดำเนินการตามขั้นตอนที่กำหนดอย่างสุภาพ",
+            "code": "R141",
+            "number": 141
+      },
+      {
+            "title": "ห้ามนำข้อมูลภายในของระบบเมืองไปเผยแพร่โดยไม่ได้รับอนุญาต",
+            "description": "ห้ามนำข้อมูลหลังบ้าน ระบบตั้งค่า แผนงาน หรือข้อมูลภายในที่ยังไม่ได้เปิดเผยสาธารณะไปโพสต์หรือส่งต่อ",
+            "penalties": [
+                  "ใบแดง",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "เคารพความลับและความปลอดภัยของระบบเมือง",
+            "code": "R142",
+            "number": 142
+      },
+      {
+            "title": "ห้ามใช้คำพูดดูหมิ่นหรือล้อเลียนการนับถือศาสนาหรือความเชื่อของผู้อื่น",
+            "description": "ห้ามล้อเลียนพิธีกรรม ศาสดา คัมภีร์ หรือความเชื่อส่วนบุคคลของผู้อื่นในเชิงดูถูกหรือยั่วยุ",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "เคารพความเชื่อที่แตกต่างกันของสมาชิกในสังคม",
+            "code": "R143",
+            "number": 143
+      },
+      {
+            "title": "ห้ามก่อกวนหรือขัดขวางการตรวจสอบของทีมงานระหว่างเกิดเหตุ",
+            "description": "เมื่อแอดมินเข้าตรวจสอบสถานการณ์ในพื้นที่ ห้ามเข้ามาป่วน ยิง ผลัก หรือขัดขวางการปฏิบัติงานของทีมงาน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "ให้ความร่วมมือและรอจนกว่าการตรวจสอบจะเสร็จสิ้น",
+            "code": "R144",
+            "number": 144
+      },
+      {
+            "title": "ห้ามใช้ถ้อยคำเหยียดหยามหรือดูถูกเพศสภาพในทุกบริบท",
+            "description": "ห้ามใช้คำพูดเหยียดเพศหญิง เพศชาย หรือกลุ่ม LGBTQ+ ไม่ว่าจะพูดเล่น พูดหยอก หรือพูดในบริบทใดก็ตาม",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "คำพูดที่ให้เกียรติช่วยสร้างสังคมที่น่าอยู่สำหรับทุกคน",
+            "code": "R145",
+            "number": 145
+      },
+      {
+            "title": "ห้ามนำเรื่องดราม่าจากเซิร์ฟเวอร์อื่นมาสร้างความขัดแย้งในเมือง",
+            "description": "ห้ามลากเรื่องราว ความขัดแย้ง หรือดราม่าจากที่อื่นเข้ามาปั่นกระแสหรือสร้างความแตกแยกภายใน Vortex City",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม"
+            ],
+            "note": "เริ่มต้นและรักษาบรรยากาศที่ดีภายในเมืองของเรา",
+            "code": "R146",
+            "number": 146
+      },
+      {
+            "title": "ห้ามใช้คำพูดหยาบคายหรือคุกคามเมื่อผู้เล่นอื่นขอความช่วยเหลือ",
+            "description": "เมื่อมีผู้เล่นสอบถามหรือขอความช่วยเหลือด้วยความสุภาพ ห้ามตอบกลับด้วยคำประชดประชัน ดูถูก หรือหยาบคาย",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "การช่วยเหลือกันอย่างสุภาพทำให้ชุมชนแข็งแรงขึ้น",
+            "code": "R147",
+            "number": 147
+      },
+      {
+            "title": "ห้ามสร้างสถานการณ์คุกคามทางอารมณ์ซ้ำ ๆ ต่อผู้เล่นรายเดิม",
+            "description": "ห้ามตามกดดัน พูดจาข่มขวัญ หรือสร้างความอึดอัดทางอารมณ์ให้ผู้เล่นคนเดิมซ้ำ ๆ จนกระทบต่อการเล่น",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ใบแดง"
+            ],
+            "note": "หากเกิดความไม่สบายใจในการเล่น สามารถแจ้งทีมงานเพื่อดูแลได้",
+            "code": "R148",
+            "number": 148
+      },
+      {
+            "title": "ห้ามใช้ช่องทางแจ้งเหตุหรือตั๋วซ้ำซ้อนโดยไม่มีเรื่องใหม่",
+            "description": "ห้ามเปิดตั๋วหรือส่งรายงานซ้ำหลายใบในเรื่องเดิมโดยไม่มีข้อมูลหรือหลักฐานเพิ่มเติม",
+            "penalties": [
+                  "ใบเหลือง"
+            ],
+            "note": "ช่วยลดภาระและทำให้การตรวจสอบเรื่องต่าง ๆ รวดเร็วขึ้น",
+            "code": "R149",
+            "number": 149
+      },
+      {
+            "title": "ห้ามบิดเบือนเจตนาของกฎเพื่อหาช่องโหว่เอาเปรียบผู้อื่น",
+            "description": "ห้ามตีความกฎแบบเล่นแง่หรือหาช่องว่างเพื่อหลีกเลี่ยงบทลงโทษหรือเอาเปรียบผู้เล่นอื่นและทีมงาน",
+            "penalties": [
+                  "ใบเหลือง",
+                  "ใบส้ม",
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "ยึดหลักเจตนารมณ์ของกฎเพื่อความยุติธรรมและสมจริงร่วมกัน",
+            "code": "R150",
+            "number": 150
+      },
+      {
+            "title": "ปฏิบัติตามธรรมนูญกฎของเมืองอย่างเคร่งครัดและต่อเนื่อง",
+            "description": "พลเมืองทุกคนต้องอ่าน ทำความเข้าใจ และปฏิบัติตามกฎของ Vortex City ทุกข้อ รวมถึงกฎที่ประกาศเพิ่มเติมในอนาคต",
+            "penalties": [
+                  "ดุลยพินิจแอดมิน"
+            ],
+            "note": "กฎอาจมีการอัปเดตเพิ่มเติมตามความเหมาะสมของเมืองและการตัดสินของแอดมินถือเป็นที่สิ้นสุด",
+            "code": "R151",
+            "number": 151
+      }
+];
+
+    const state = {
+      penalty: 'ALL',
+      query: '',
+      issueDate: '17/12/69',
+      scrollDir: 'down',
+      lastScrollY: 0
+    };
+
+    const topHeader = document.getElementById('topHeader');
+    const scrollProgressBar = document.getElementById('scrollProgressBar');
+    const heroEmblemParallax = document.getElementById('heroEmblemParallax');
+    const heroHaloRing = document.getElementById('heroHaloRing');
+    const heroDescription = document.getElementById('heroDescription');
+    const footerRangeLabel = document.getElementById('footerRangeLabel');
+    const penaltyBtns = document.querySelectorAll('.penalty-btn');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const issueDateInput = document.getElementById('issueDateInput');
+    const heroIssueBadge = document.getElementById('heroIssueBadge');
+    const copyIssueDateBtn = document.getElementById('copyIssueDateBtn');
+    const rulesContainer = document.getElementById('rulesContainer');
+    const emptyState = document.getElementById('emptyState');
+    const resultSummary = document.getElementById('resultSummary');
+    const activeFilterBanner = document.getElementById('activeFilterBanner');
+    const activeFilterText = document.getElementById('activeFilterText');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const inlineClearFilterBtn = document.getElementById('inlineClearFilterBtn');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    const toastBox = document.getElementById('toastBox');
+    const toastText = document.getElementById('toastText');
+    const paletteLabel = document.getElementById('paletteLabel');
+    const paletteSwatches = document.getElementById('paletteSwatches');
+
+    let toastTimer = null;
+    let scrollTicking = false;
+    let liftDecayTimer = null;
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncCharterCounts() {
+      const total = BASIC_RULES.length;
+      const firstCode = BASIC_RULES[0]?.code || 'R001';
+      const lastCode = BASIC_RULES[total - 1]?.code || `R${String(total).padStart(3, '0')}`;
+
+      if (heroDescription) {
+        heroDescription.innerHTML = `หลักปฏิบัติพื้นฐาน ${total} ข้อสำหรับพลเมืองทุกคนใน <strong style="color: var(--vc-ink);">${escapeHtml(COUNTRY_NAME)}</strong> เพื่อรักษาความสมจริง ความยุติธรรม และบรรยากาศการเล่นที่สร้างสรรค์ร่วมกัน`;
+      }
+      if (footerRangeLabel) {
+        footerRangeLabel.textContent = `— กฎพื้นฐาน Roleplay (${firstCode}–${lastCode})`;
+      }
+    }
+
+    function normalizeText(text) {
+      return String(text ?? '').replace(/xintown|xin/gi, 'Votex');
+    }
+
+    function highlightText(text, query) {
+      const clean = normalizeText(text);
+      const safe = escapeHtml(clean);
+      const q = normalizeText(query).trim();
+      if (!q) return safe;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="vc-hl">$1</mark>');
+    }
+
+    function spawnRipple(targetEl, clientX, clientY) {
+      if (prefersReducedMotion || !targetEl) return;
+      targetEl.classList.add('ripple-host');
+      const rect = targetEl.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.9;
+      const ring = document.createElement('span');
+      ring.className = 'ripple-circle';
+      ring.style.width = `${size}px`;
+      ring.style.height = `${size}px`;
+      ring.style.left = `${clientX - rect.left}px`;
+      ring.style.top = `${clientY - rect.top}px`;
+      targetEl.appendChild(ring);
+      setTimeout(() => ring.remove(), 720);
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('button, .rule-card');
+      if (el) spawnRipple(el, e.clientX, e.clientY);
+    });
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBox.classList.remove('opacity-0', 'translate-y-2');
+      toastBox.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.remove('opacity-100', 'translate-y-0');
+        toastBox.classList.add('opacity-0', 'translate-y-2');
+      }, 2100);
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.left = '-9999px';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      } catch (e) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      }
+    }
+
+    function renderPaletteSwatches(hexList) {
+      paletteSwatches.innerHTML = hexList
+        .map(
+          (hex) => `
+          <span class="font-code inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px]" style="background-color: var(--vc-card); border-color: var(--vc-line); color: var(--vc-ink);">
+            <span class="w-2.5 h-2.5 rounded-full inline-block border border-black/15" style="background-color: ${escapeHtml(hex)};"></span>
+            <span>${escapeHtml(hex)}</span>
+          </span>
+        `
+        )
+        .join('');
+    }
+
+    function applyDefaultPalette() {
+      const root = document.documentElement.style;
+      root.setProperty('--vc-paper', '#f5f2ea');
+      root.setProperty('--vc-stone', '#eae4d7');
+      root.setProperty('--vc-card', '#ffffff');
+      root.setProperty('--vc-ink', '#141820');
+      root.setProperty('--vc-muted', '#596170');
+      root.setProperty('--vc-line', '#dcd3c2');
+      root.setProperty('--vc-line-strong', '#c5b9a3');
+      root.setProperty('--vc-accent', '#1d4ed8');
+      root.setProperty('--vc-accent-2', '#0284c7');
+      root.setProperty('--vc-accent-tint', 'rgba(29, 78, 216, 0.08)');
+      root.setProperty('--vc-accent-glow', 'rgba(29, 78, 216, 0.24)');
+      root.setProperty('--vc-on-accent', '#ffffff');
+
+      paletteLabel.textContent = 'โทนสีประจำฉบับ:';
+      renderPaletteSwatches(['#f5f2ea', '#eae4d7', '#1d4ed8']);
+    }
+
+    function rgbToHex(r, g, b) {
+      return (
+        '#' +
+        [r, g, b]
+          .map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'))
+          .join('')
+      );
+    }
+
+    function extractEmblemPalette(url) {
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          try {
+            const canvas = document.createElement('canvas');
+            const size = 48;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              applyDefaultPalette();
+              return;
+            }
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            const bins = Array.from({ length: 12 }, () => ({ weight: 0, r: 0, g: 0, b: 0 }));
+
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 128) continue;
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const max = Math.max(r, g, b);
+              const min = Math.min(r, g, b);
+              const l = (max + min) / 2 / 255;
+              const d = max - min;
+              const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+
+              if (s > 0.2 && l > 0.14 && l < 0.85) {
+                let hue = 0;
+                if (d !== 0) {
+                  if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+                  else if (max === g) hue = ((b - r) / d + 2) * 60;
+                  else hue = ((r - g) / d + 4) * 60;
+                }
+                const idx = Math.floor(hue / 30) % 12;
+                const w = 1 + s * 2;
+                bins[idx].weight += w;
+                bins[idx].r += r * w;
+                bins[idx].g += g * w;
+                bins[idx].b += b * w;
+              }
+            }
+
+            bins.sort((a, b) => b.weight - a.weight);
+            let accentR = 29;
+            let accentG = 78;
+            let accentB = 216;
+
+            if (bins[0] && bins[0].weight > 0) {
+              accentR = bins[0].r / bins[0].weight;
+              accentG = bins[0].g / bins[0].weight;
+              accentB = bins[0].b / bins[0].weight;
+
+              const lum = 0.2126 * accentR + 0.7152 * accentG + 0.0722 * accentB;
+              if (lum > 145) {
+                const factor = 120 / lum;
+                accentR *= factor;
+                accentG *= factor;
+                accentB *= factor;
+              }
+            }
+
+            const accentHex = rgbToHex(accentR, accentG, accentB);
+            const root = document.documentElement.style;
+            root.setProperty('--vc-accent', accentHex);
+            root.setProperty(
+              '--vc-accent-tint',
+              `rgba(${Math.round(accentR)}, ${Math.round(accentG)}, ${Math.round(accentB)}, 0.09)`
+            );
+            root.setProperty(
+              '--vc-accent-glow',
+              `rgba(${Math.round(accentR)}, ${Math.round(accentG)}, ${Math.round(accentB)}, 0.25)`
+            );
+            paletteLabel.textContent = 'สีหลักจากตราประเทศ:';
+            renderPaletteSwatches(['#f5f2ea', '#eae4d7', accentHex]);
+          } catch (e) {
+            applyDefaultPalette();
+          }
+        };
+        img.onerror = applyDefaultPalette;
+        img.src = url;
+      } catch (e) {
+        applyDefaultPalette();
+      }
+    }
+
+    function getPenaltyBadgeStyle(penaltyText) {
+      const p = penaltyText.toLowerCase();
+      if (p.includes('ใบแดง')) {
+        return 'background-color: #fef2f2; border-color: #fecaca; color: #b91c1c;';
+      }
+      if (p.includes('ใบส้ม')) {
+        return 'background-color: #fff7ed; border-color: #fed7aa; color: #c2410c;';
+      }
+      if (p.includes('ใบเหลือง')) {
+        return 'background-color: #fefce8; border-color: #fde047; color: #a16207;';
+      }
+      if (p.includes('ปรับ')) {
+        return 'background-color: #ecfdf5; border-color: #a7f3d0; color: #047857;';
+      }
+      return 'background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);';
+    }
+
+    function matchesPenalty(rule, penaltyKey) {
+      if (penaltyKey === 'ALL') return true;
+      const pText = (rule.penalties || []).join(' ').toLowerCase();
+      const extra = `${rule.note || ''} ${rule.description || ''}`.toLowerCase();
+      if (penaltyKey === 'YELLOW') return pText.includes('ใบเหลือง');
+      if (penaltyKey === 'ORANGE') return pText.includes('ใบส้ม');
+      if (penaltyKey === 'RED') return pText.includes('ใบแดง');
+      if (penaltyKey === 'FINE') return pText.includes('ปรับ') || extra.includes('ปรับ');
+      return true;
+    }
+
+    function matchesQuery(rule, rawQuery) {
+      const q = normalizeText(rawQuery).trim().toLowerCase();
+      if (!q) return true;
+      const haystack = normalizeText([
+        rule.code,
+        `ข้อ ${rule.number}`,
+        `ข้อที่ ${rule.number}`,
+        rule.title,
+        rule.description,
+        ...(rule.penalties || []),
+        rule.note || '',
+        state.issueDate || ''
+      ]
+        .join(' '))
+        .toLowerCase();
+      return haystack.includes(q);
+    }
+
+    function updateIssueDateBadge(val) {
+      const clean = (val || '').trim() || '17/12/69';
+      heroIssueBadge.textContent = `ออกประกาศ ${clean}`;
+    }
+
+    function loadIssueDate() {
+      try {
+        const saved = window.localStorage.getItem('vc_basic_issue_date');
+        state.issueDate = saved && saved.trim() ? saved : '17/12/69';
+      } catch (e) {
+        state.issueDate = '17/12/69';
+      }
+      issueDateInput.value = state.issueDate;
+      updateIssueDateBadge(state.issueDate);
+    }
+
+    function saveIssueDate(val) {
+      try {
+        window.localStorage.setItem('vc_basic_issue_date', val);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getPenaltyCounts() {
+      const counts = {
+        ALL: BASIC_RULES.length,
+        YELLOW: 0,
+        ORANGE: 0,
+        RED: 0,
+        FINE: 0
+      };
+      BASIC_RULES.forEach((rule) => {
+        if (matchesPenalty(rule, 'YELLOW')) counts.YELLOW += 1;
+        if (matchesPenalty(rule, 'ORANGE')) counts.ORANGE += 1;
+        if (matchesPenalty(rule, 'RED')) counts.RED += 1;
+        if (matchesPenalty(rule, 'FINE')) counts.FINE += 1;
+      });
+      return counts;
+    }
+
+    function syncPenaltyButtons() {
+      const counts = getPenaltyCounts();
+      penaltyBtns.forEach((btn) => {
+        const key = btn.getAttribute('data-penalty') || 'ALL';
+        const active = state.penalty === key;
+        btn.style.backgroundColor = active ? 'var(--vc-accent)' : 'var(--vc-card)';
+        btn.style.color = active ? 'var(--vc-on-accent)' : 'var(--vc-ink)';
+        btn.style.borderColor = active ? 'var(--vc-accent)' : 'var(--vc-line)';
+
+        const badge = btn.querySelector(`[data-penalty-count="${key}"]`);
+        if (badge) {
+          badge.textContent = String(counts[key] ?? 0);
+          badge.style.backgroundColor = active
+            ? 'rgba(255, 255, 255, 0.22)'
+            : 'var(--vc-stone)';
+          badge.style.color = active ? 'var(--vc-on-accent)' : 'var(--vc-muted)';
+        }
+      });
+    }
+
+    function smoothScrollToTop(duration = 620) {
+      if (prefersReducedMotion) {
+        window.scrollTo(0, 0);
+        return;
+      }
+      const startY = window.scrollY || window.pageYOffset;
+      if (startY < 2) return;
+      let startTime = null;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        const p = Math.min((ts - startTime) / duration, 1);
+        window.scrollTo(0, startY * (1 - easeOutCubic(p)));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function animateCardsOnRender() {
+      if (prefersReducedMotion) return;
+      const cards = Array.from(rulesContainer.querySelectorAll('.rule-card'));
+      const enterClass = state.scrollDir === 'up' ? 'scroll-enter-up' : 'scroll-enter-down';
+
+      cards.forEach((card, idx) => {
+        card.classList.add(enterClass);
+        const delay = Math.min(idx * 24, 240);
+        card.style.transitionDelay = `${delay}ms`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            card.classList.remove(enterClass);
+            setTimeout(() => {
+              card.style.transitionDelay = '0ms';
+            }, 540 + delay);
+          });
+        });
+      });
+    }
+
+    function updateScrollEffects() {
+      const currentY = Math.max(0, window.scrollY || window.pageYOffset);
+      const deltaY = currentY - state.lastScrollY;
+      if (deltaY > 2) state.scrollDir = 'down';
+      else if (deltaY < -2) state.scrollDir = 'up';
+      state.lastScrollY = currentY;
+
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(Math.max(currentY / docHeight, 0), 1) : 0;
+      if (scrollProgressBar) {
+        scrollProgressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      if (topHeader) {
+        topHeader.style.boxShadow =
+          currentY > 14 ? '0 10px 26px -20px rgba(20, 24, 32, 0.32)' : 'none';
+      }
+
+      if (backToTopBtn) {
+        backToTopBtn.classList.toggle('is-visible', currentY > 200);
+      }
+
+      if (!prefersReducedMotion && heroEmblemParallax && currentY < 500) {
+        heroEmblemParallax.style.transform = `translate3d(0, ${(currentY * 0.08).toFixed(1)}px, 0)`;
+        if (heroHaloRing) {
+          const glow = Math.min(currentY * 0.02 + 2, 9).toFixed(1);
+          heroHaloRing.style.filter = `drop-shadow(0 0 ${glow}px var(--vc-accent-glow))`;
+        }
+      }
+
+      const cards = rulesContainer.querySelectorAll('.rule-card');
+      if (!prefersReducedMotion && cards.length > 0 && Math.abs(deltaY) > 1) {
+        const lift = Math.max(-4.5, Math.min(4.5, -deltaY * 0.1));
+        cards.forEach((card, idx) => {
+          const factor = idx % 2 === 0 ? 1 : 0.7;
+          card.style.setProperty('--wave-lift', `${(lift * factor).toFixed(2)}px`);
+        });
+        clearTimeout(liftDecayTimer);
+        liftDecayTimer = setTimeout(() => {
+          cards.forEach((card) => card.style.setProperty('--wave-lift', '0px'));
+        }, 140);
+      }
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            updateScrollEffects();
+            scrollTicking = false;
+          });
+        }
+      },
+      { passive: true }
+    );
+
+    function renderRuleCard(rule, q) {
+      const fullText = normalizeText([
+        `ประเทศ ${COUNTRY_NAME} — วันที่ออก: ${state.issueDate || '17/12/69'}`,
+        `กฎพื้นฐาน Roleplay — ข้อที่ ${rule.number} (${rule.code})`,
+        `${rule.title}: ${rule.description}`,
+        rule.penalties.length ? `บทลงโทษ: ${rule.penalties.join(', ')}` : '',
+        rule.note ? `หมายเหตุ: ${rule.note}` : ''
+      ]
+        .filter(Boolean)
+        .join('\n'));
+
+      const penaltiesHtml = rule.penalties.length
+        ? `
+          <div class="mt-4 pt-3 border-t flex flex-wrap items-center gap-1.5" style="border-color: var(--vc-line);">
+            <span class="text-xs font-medium mr-1" style="color: var(--vc-muted);">บทลงโทษ:</span>
+            ${rule.penalties
+              .map(
+                (p) => `
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold border" style="${getPenaltyBadgeStyle(p)}">
+                  ${highlightText(p, q)}
+                </span>
+              `
+              )
+              .join('')}
+          </div>
+        `
+        : '';
+
+      const noteHtml = rule.note
+        ? `
+          <div class="mt-2.5 text-xs leading-relaxed" style="color: var(--vc-muted);">
+            <strong style="color: var(--vc-ink);">หมายเหตุ:</strong> ${highlightText(rule.note, q)}
+          </div>
+        `
+        : '';
+
+      return `
+        <article class="rule-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span
+                  class="px-2.5 py-0.5 rounded-lg text-xs font-bold"
+                  style="background-color: var(--vc-accent); color: var(--vc-on-accent);"
+                >
+                  ข้อที่ ${rule.number}
+                </span>
+                <span
+                  class="font-code px-2.5 py-0.5 rounded-lg text-xs font-bold border"
+                  style="background-color: var(--vc-stone); border-color: var(--vc-line); color: var(--vc-ink);"
+                >
+                  ${highlightText(rule.code, q)}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-copy-code="${escapeHtml(rule.code)}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition hover:opacity-80 cursor-pointer"
+                  style="background-color: var(--vc-stone); border-color: var(--vc-line); color: var(--vc-ink);"
+                >
+                  คัดลอกรหัส
+                </button>
+                <button
+                  type="button"
+                  data-copy-full="${escapeHtml(fullText)}"
+                  data-code="${escapeHtml(rule.code)}"
+                  data-num="${rule.number}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition hover:opacity-80 cursor-pointer"
+                  style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);"
+                >
+                  คัดลอกกฎ
+                </button>
+              </div>
+            </div>
+
+            <h3 class="font-gazette text-lg sm:text-xl font-bold leading-snug" style="color: var(--vc-ink);">
+              ${rule.number}. ${highlightText(rule.title, q)}
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed" style="color: var(--vc-ink);">
+              ${highlightText(rule.description, q)}
+            </p>
+          </div>
+
+          <div>
+            ${penaltiesHtml}
+            ${noteHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRules() {
+      const q = state.query.trim();
+      const filtered = BASIC_RULES.filter(
+        (rule) => matchesPenalty(rule, state.penalty) && matchesQuery(rule, q)
+      );
+
+      resultSummary.textContent = `${filtered.length} / ${BASIC_RULES.length} ข้อ`;
+
+      const hasResults = filtered.length > 0;
+      rulesContainer.classList.toggle('hidden', !hasResults);
+      emptyState.classList.toggle('hidden', hasResults);
+
+      if (hasResults) {
+        rulesContainer.innerHTML = `
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 pb-3 border-b" style="border-color: var(--vc-line);">
+              <div>
+                <h2 class="font-gazette text-xl sm:text-2xl font-bold" style="color: var(--vc-ink);">
+                  กฎพื้นฐาน Roleplay
+                </h2>
+                <p class="text-xs sm:text-sm" style="color: var(--vc-muted);">
+                  ${BASIC_RULES.length} ข้อ — หลักการสวมบทบาทพื้นฐาน ข้อห้ามการสตรีม/คุกคาม และการให้เกียรติซึ่งกันและกัน
+                </p>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold shrink-0" style="color: var(--vc-muted);">
+                แสดง ${filtered.length} จาก ${BASIC_RULES.length} ข้อ
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              ${filtered.map((rule) => renderRuleCard(rule, q)).join('')}
+            </div>
+          </section>
+        `;
+      } else {
+        rulesContainer.innerHTML = '';
+      }
+
+      const activeFilters = [];
+      if (state.penalty !== 'ALL') {
+        const labels = {
+          YELLOW: 'ใบเหลือง',
+          ORANGE: 'ใบส้ม',
+          RED: 'ใบแดง',
+          FINE: 'ค่าปรับ'
+        };
+        activeFilters.push(`บทลงโทษ: ${labels[state.penalty]}`);
+      }
+      if (q) {
+        activeFilters.push(`คำค้นหา: "${q}"`);
+      }
+
+      if (activeFilters.length > 0) {
+        activeFilterBanner.classList.remove('hidden');
+        activeFilterText.textContent = `กำลังกรอง — ${activeFilters.join(' • ')}`;
+      } else {
+        activeFilterBanner.classList.add('hidden');
+      }
+
+      rulesContainer.querySelectorAll('[data-copy-code]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-copy-code') || '';
+          copyToClipboard(code);
+          showToast(`คัดลอกรหัส ${code} แล้ว`);
+        });
+      });
+
+      rulesContainer.querySelectorAll('[data-copy-full]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy-full') || '';
+          const code = btn.getAttribute('data-code') || '';
+          const num = btn.getAttribute('data-num') || '';
+          copyToClipboard(text);
+          showToast(`คัดลอกกฎข้อที่ ${num} (${code}) แล้ว`);
+        });
+      });
+
+      animateCardsOnRender();
+      updateScrollEffects();
+    }
+
+    function render() {
+      syncPenaltyButtons();
+      renderRules();
+    }
+
+    function resetFilters() {
+      state.penalty = 'ALL';
+      state.query = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      render();
+    }
+
+    issueDateInput.addEventListener('input', (e) => {
+      state.issueDate = e.target.value;
+      updateIssueDateBadge(state.issueDate);
+      saveIssueDate(state.issueDate);
+    });
+
+    copyIssueDateBtn.addEventListener('click', () => {
+      const dt = (issueDateInput.value || '').trim() || '17/12/69';
+      copyToClipboard(`วันที่ออกกฎ ${COUNTRY_NAME}: ${dt}`);
+      showToast(`คัดลอกวันที่ออก "${dt}" แล้ว`);
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !state.query.trim());
+      renderRules();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      state.query = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInput.focus();
+      renderRules();
+    });
+
+    penaltyBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.penalty = btn.getAttribute('data-penalty') || 'ALL';
+        render();
+      });
+    });
+
+    resetAllBtn.addEventListener('click', resetFilters);
+    inlineClearFilterBtn.addEventListener('click', resetFilters);
+    emptyResetBtn.addEventListener('click', resetFilters);
+
+    backToTopBtn.addEventListener('click', () => {
+      smoothScrollToTop(640);
+    });
+
+    // Splash Gate / Animated Logo Entry
+    const splashGate = document.getElementById('splashGate');
+    const splashLogoStage = document.getElementById('splashLogoStage');
+    const splashLogoTilt = document.getElementById('splashLogoTilt');
+    const enterRulesBtn = document.getElementById('enterRulesBtn');
+    const openIntroBtn = document.getElementById('openIntroBtn');
+    const splashRuleCount = document.getElementById('splashRuleCount');
+
+    if (splashRuleCount) {
+      splashRuleCount.textContent = `${BASIC_RULES.length} ข้อ`;
+    }
+
+    function dismissSplashGate() {
+      if (!splashGate) return;
+      splashGate.classList.add('is-leaving');
+      document.body.style.overflow = '';
+    }
+
+    function openSplashGate() {
+      if (!splashGate) return;
+      splashGate.classList.remove('is-leaving');
+      document.body.style.overflow = 'hidden';
+    }
+
+    if (splashGate && !splashGate.classList.contains('is-leaving')) {
+      document.body.style.overflow = 'hidden';
+    }
+
+    if (enterRulesBtn) {
+      enterRulesBtn.addEventListener('click', dismissSplashGate);
+    }
+
+    if (splashLogoStage) {
+      splashLogoStage.addEventListener('click', dismissSplashGate);
+      if (!prefersReducedMotion && splashLogoTilt) {
+        splashLogoStage.addEventListener('pointermove', (e) => {
+          const rect = splashLogoStage.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          splashLogoTilt.style.animation = 'none';
+          splashLogoTilt.style.transform = `perspective(700px) rotateX(${(-ny * 14).toFixed(1)}deg) rotateY(${(nx * 16).toFixed(1)}deg) translate3d(${(nx * 6).toFixed(1)}px, ${(ny * -6).toFixed(1)}px, 0) scale(1.07)`;
+        });
+        splashLogoStage.addEventListener('pointerleave', () => {
+          splashLogoTilt.style.transform = '';
+          splashLogoTilt.style.animation = '';
+        });
+      }
+    }
+
+    if (openIntroBtn) {
+      openIntroBtn.addEventListener('click', openSplashGate);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (splashGate && !splashGate.classList.contains('is-leaving')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          dismissSplashGate();
+        }
+      }
+    });
+
+    (function init() {
+      syncCharterCounts();
+      loadIssueDate();
+      extractEmblemPalette(COUNTRY_IMAGE_URL);
+      render();
+      updateScrollEffects();
+    })();
+  </script>
+</body>
+</html>
