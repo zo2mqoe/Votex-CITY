@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -252,6 +252,661 @@
       .mascot-avatar, .mascot-arm-wave { animation: none !important; }
     }
 
+
+    /* Realistic Top Walker Track */
+    .top-walker-track {
+      position: relative;
+      height: 76px;
+      margin-top: 6px;
+      padding-top: 22px;
+      border-radius: 14px;
+      overflow: visible;
+      background: transparent;
+      display: flex;
+      align-items: flex-end;
+    }
+    .top-walker-stage {
+      position: relative;
+      width: 100%;
+      height: 60px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #bae6fd 0%, #e0f2fe 42%, #fef9c3 70%, #cbd5e1 71%, #64748b 100%);
+      border: 1.5px solid rgba(59, 130, 246, 0.35);
+      box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08), 0 6px 18px -12px rgba(29, 78, 216, 0.35);
+    }
+    .top-walker-sky {
+      position: absolute;
+      inset: 0 0 36% 0;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+    .top-walker-city {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 13px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .vc-flower-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 11px;
+      height: 11px;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 8px;
+    }
+    .vc-road-flowers {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 16px;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .vc-traffic-lane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18px;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+    @keyframes vcDriveRight {
+      0% { transform: translate3d(-140px, 0, 0); }
+      100% { transform: translate3d(calc(100vw + 160px), 0, 0); }
+    }
+    @keyframes vcDriveLeft {
+      0% { transform: translate3d(calc(100vw + 160px), 0, 0); }
+      100% { transform: translate3d(-160px, 0, 0); }
+    }
+    @keyframes vcFlowerBob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-1.5px) rotate(4deg); }
+    }
+    .vc-flower-dot {
+      animation: vcFlowerBob 2.2s ease-in-out infinite;
+    }
+    .vc-vehicle {
+      position: absolute;
+      bottom: 1px;
+      will-change: transform;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.28));
+    }
+    .vc-gtr-32 {
+      width: 46px;
+      height: 15px;
+      animation: vcDriveRight 9.6s linear infinite;
+      animation-delay: -1.2s;
+    }
+    .vc-gtr-33 {
+      width: 47px;
+      height: 15px;
+      animation: vcDriveRight 8.9s linear infinite;
+      animation-delay: -4.4s;
+    }
+    .vc-gtr-34 {
+      width: 48px;
+      height: 15px;
+      animation: vcDriveRight 7.8s linear infinite;
+      animation-delay: -2.5s;
+    }
+    .vc-gtr-35 {
+      width: 50px;
+      height: 16px;
+      animation: vcDriveRight 6.9s linear infinite;
+      animation-delay: -5.8s;
+    }
+    .vc-gtr-50 {
+      width: 52px;
+      height: 16px;
+      animation: vcDriveLeft 6.5s linear infinite;
+      animation-delay: -2.1s;
+    }
+.vc-car-tag {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .vc-car-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vc-vehicle, .vc-flower-dot { animation: none !important; }
+    }
+    .top-walker-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 14px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(30, 41, 59, 0.08) 0px,
+          rgba(30, 41, 59, 0.08) 18px,
+          transparent 18px,
+          transparent 34px
+        ),
+        linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border-top: 2px solid rgba(51, 65, 85, 0.18);
+      pointer-events: none;
+    }
+    .top-walker-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.18), rgba(2, 132, 199, 0.24));
+      border-bottom: 3.5px solid var(--vc-accent);
+      box-shadow: inset 0 -2px 8px var(--vc-accent-glow);
+      transition: none;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .top-walker-actor {
+      position: absolute;
+      left: 0%;
+      bottom: 7px;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      cursor: pointer;
+      transition: none;
+    }
+    .top-walker-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -2px;
+      width: 24px;
+      height: 5px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0) 75%);
+      transform: translateX(-50%) scaleX(1);
+      pointer-events: none;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .top-walker-svg {
+      width: 38px;
+      height: 44px;
+      overflow: visible;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.16));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top-walker-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 46px;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 8px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: var(--vc-accent);
+      border: 1px solid var(--vc-line-strong);
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .top-walker-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+    .walker-status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .walker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid var(--vc-line);
+      background: var(--vc-card);
+      color: var(--vc-ink);
+      font-weight: 600;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .walker-pill:hover { transform: translateY(-1px); border-color: var(--vc-accent); }
+    .walker-pill.is-active {
+      background: var(--vc-accent);
+      color: var(--vc-on-accent);
+      border-color: var(--vc-accent);
+    }
+    .walker-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--vc-muted);
+    }
+    .walker-meter-bar {
+      width: 52px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--vc-stone);
+      overflow: hidden;
+      border: 1px solid var(--vc-line);
+    }
+    .walker-meter-bar > span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transition: transform 0.25s ease;
+    }
+    @keyframes twClutchBelly {
+      0%, 100% { transform: translateY(0px) rotate(5deg); }
+      50% { transform: translateY(2.5px) rotate(9deg); }
+    }
+    @keyframes twNodSleep {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(18deg) translateY(2.5px); }
+    }
+    @keyframes twDizzyWobble {
+      0%, 100% { transform: rotate(-6deg) translateX(-1px); }
+      50% { transform: rotate(6deg) translateX(1px); }
+    }
+    @keyframes twRageShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-1.8px) rotate(-2deg); }
+      75% { transform: translateX(1.8px) rotate(2deg); }
+    }
+    .tw-body, .tw-head, .tw-leg-l, .tw-leg-r, .tw-arm-l, .tw-arm-r, .tw-scarf, .tw-dust {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .tw-leg-l, .tw-leg-r { transform-origin: 50% 8%; }
+    .tw-arm-l, .tw-arm-r { transform-origin: 50% 10%; }
+    .tw-scarf { transform-origin: 10% 30%; }
+    .tw-bouquet { transform-box: fill-box; transform-origin: 20% 90%; }
+    @keyframes twFlowerSway {
+      0%, 100% { transform: translate(35px, 30px) rotate(-6deg); }
+      50% { transform: translate(35px, 30px) rotate(9deg); }
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-bouquet,
+    .top-walker-actor[data-mode="walk-up"] .tw-bouquet {
+      animation: twFlowerSway 0.44s ease-in-out infinite;
+    }
+    .tw-dust { opacity: 0; }
+
+    @keyframes twBodyStride {
+      0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+      25% { transform: translateY(-2.4px) rotate(0deg); }
+      50% { transform: translateY(0px) rotate(-1deg); }
+      75% { transform: translateY(-2.4px) rotate(0.5deg); }
+    }
+    @keyframes twLegA {
+      0% { transform: rotate(-28deg); }
+      50% { transform: rotate(28deg); }
+      100% { transform: rotate(-28deg); }
+    }
+    @keyframes twLegB {
+      0% { transform: rotate(28deg); }
+      50% { transform: rotate(-28deg); }
+      100% { transform: rotate(28deg); }
+    }
+    @keyframes twShadowPulse {
+      0%, 100% { transform: translateX(-50%) scaleX(1.06); opacity: 0.9; }
+      25%, 75% { transform: translateX(-50%) scaleX(0.84); opacity: 0.65; }
+    }
+    @keyframes twScarfWave {
+      0%, 100% { transform: rotate(-4deg) skewX(0deg); }
+      50% { transform: rotate(10deg) skewX(-6deg); }
+    }
+    @keyframes twDustPuff {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.7; }
+      100% { transform: translate(-12px, -6px) scale(1.4); opacity: 0; }
+    }
+    @keyframes twIdleBreath {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-1px) scaleY(1.03); }
+    }
+
+    .top-walker-actor[data-mode="walk-down"] .tw-body,
+    .top-walker-actor[data-mode="walk-up"] .tw-body {
+      animation: twBodyStride 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-leg-l,
+    .top-walker-actor[data-mode="walk-up"] .tw-leg-l {
+      animation: twLegA 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-leg-r,
+    .top-walker-actor[data-mode="walk-up"] .tw-leg-r {
+      animation: twLegB 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-arm-l,
+    .top-walker-actor[data-mode="walk-up"] .tw-arm-l {
+      animation: twLegB 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-arm-r,
+    .top-walker-actor[data-mode="walk-up"] .tw-arm-r {
+      animation: twLegA 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .top-walker-shadow,
+    .top-walker-actor[data-mode="walk-up"] .top-walker-shadow {
+      animation: twShadowPulse 0.44s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-scarf,
+    .top-walker-actor[data-mode="walk-up"] .tw-scarf {
+      animation: twScarfWave 0.38s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-down"] .tw-dust,
+    .top-walker-actor[data-mode="walk-up"] .tw-dust {
+      animation: twDustPuff 0.52s ease-out infinite;
+    }
+    .top-walker-actor[data-mode="walk-up"] .top-walker-svg {
+      transform: scaleX(-1);
+    }
+    .top-walker-actor[data-mode="idle"] .tw-body,
+    .top-walker-actor[data-mode="read"] .tw-body {
+      animation: twIdleBreath 2.4s ease-in-out infinite;
+    }
+    .top-walker-actor[data-mode="read"] .top-walker-badge {
+      background: var(--vc-accent);
+      color: var(--vc-on-accent);
+      border-color: var(--vc-accent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .top-walker-actor * { animation: none !important; }
+    }
+
+  
+    /* 3D Pixel Realistic Traffic Lane */
+    .top-walker-stage {
+      height: 70px;
+    }
+    .top-walker-city {
+      bottom: 22px;
+      height: 44px;
+    }
+    .vc-flower-strip {
+      bottom: 20px;
+    }
+    .top-walker-ground {
+      height: 24px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.35) 0px,
+          rgba(255, 255, 255, 0.35) 14px,
+          transparent 14px,
+          transparent 28px
+        ) 0 12px / 28px 2px no-repeat,
+        linear-gradient(180deg, #475569 0%, #334155 52%, #1e293b 100%);
+      border-top: 2px solid #94a3b8;
+    }
+    .vc-traffic-lane {
+      height: 30px;
+      bottom: 0;
+      perspective: 420px;
+      transform-style: preserve-3d;
+    }
+    .vc-car-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform: rotateX(14deg) skewX(-6deg);
+      transform-origin: bottom center;
+      transition: transform 0.2s ease;
+    }
+    .vc-vehicle::after {
+      content: '';
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0px;
+      height: 4px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.55) 0%, transparent 75%);
+      pointer-events: none;
+    }
+    .vc-vehicle {
+      position: absolute;
+      bottom: 2px;
+      will-change: transform;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.45));
+    }
+    .vc-pixel-car-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .vc-gtr-32 { width: 58px; height: 22px; bottom: 11px; animation: vcDriveRight 9.6s linear infinite; animation-delay: -1.2s; }
+    .vc-gtr-33 { width: 60px; height: 22px; bottom: 8px; animation: vcDriveRight 8.9s linear infinite; animation-delay: -4.4s; }
+    .vc-gtr-34 { width: 62px; height: 23px; bottom: 5px; animation: vcDriveRight 7.8s linear infinite; animation-delay: -2.5s; }
+    .vc-gtr-35 { width: 64px; height: 24px; bottom: 2px; animation: vcDriveRight 6.9s linear infinite; animation-delay: -5.8s; }
+    .vc-gtr-50 { width: 66px; height: 24px; bottom: 3px; animation: vcDriveLeft 6.5s linear infinite; animation-delay: -2.1s; }
+.vc-car-tag {
+      display: none !important;
+      font-size: 7px;
+      padding: 0 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+
+    .vc-veh-supra_ts { width: 66px; height: 24px; bottom: 13px; animation: vcDriveRight 10.4s linear infinite; animation-delay: -0.7s; }
+    .vc-veh-r32_godji { width: 62px; height: 23px; bottom: 10px; animation: vcDriveRight 9.8s linear infinite; animation-delay: -3.2s; }
+    .vc-veh-r33_smoky { width: 64px; height: 23px; bottom: 8px; animation: vcDriveLeft 9.2s linear infinite; animation-delay: -1.6s; }
+    .vc-veh-r34_ts { width: 65px; height: 24px; bottom: 6px; animation: vcDriveRight 8.1s linear infinite; animation-delay: -5.1s; }
+    .vc-veh-r35_ts { width: 66px; height: 24px; bottom: 4px; animation: vcDriveLeft 7.4s linear infinite; animation-delay: -3.8s; }
+    .vc-veh-s14_bn { width: 60px; height: 22px; bottom: 9px; animation: vcDriveRight 8.7s linear infinite; animation-delay: -6.4s; }
+    .vc-veh-z33_sec { width: 62px; height: 23px; bottom: 7px; animation: vcDriveLeft 8.4s linear infinite; animation-delay: -2.9s; }
+    .vc-veh-z34_sec { width: 64px; height: 23px; bottom: 5px; animation: vcDriveRight 7.6s linear infinite; animation-delay: -1.4s; }
+    .vc-veh-dc5 { width: 58px; height: 22px; bottom: 11px; animation: vcDriveLeft 9.5s linear infinite; animation-delay: -5.5s; }
+    .vc-veh-dmax_ts { width: 70px; height: 26px; bottom: 1px; animation: vcDriveRight 10.8s linear infinite; animation-delay: -4.2s; }
+  
+    .vc-stage-toolbar {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+    }
+    .vc-dn-btn {
+      border: 0;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      cursor: pointer;
+      line-height: 1.2;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .vc-dn-btn.is-active {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .top-walker-stage.is-night {
+      background: linear-gradient(180deg, #070b16 0%, #0f172a 48%, #1e293b 72%, #0f172a 100%) !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+    .top-walker-stage.is-night .top-walker-ground {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(250, 204, 21, 0.65) 0px,
+          rgba(250, 204, 21, 0.65) 14px,
+          transparent 14px,
+          transparent 28px
+        ) 0 12px / 28px 2px no-repeat,
+        linear-gradient(180deg, #1e293b 0%, #0f172a 60%, #020617 100%) !important;
+      border-top-color: #475569 !important;
+    }
+    .top-walker-stage:not(.is-night) .vc-win-light {
+      opacity: 0 !important;
+    }
+    .top-walker-stage.is-night .vc-win-light {
+      opacity: 1 !important;
+    }
+    .top-walker-stage:not(.is-night) .vc-moon-glow {
+      opacity: 0 !important;
+    }
+    .top-walker-stage.is-night .vc-sun-glow {
+      opacity: 0.15 !important;
+    }
+    .vc-win-light, .vc-sun-glow, .vc-moon-glow {
+      transition: opacity 0.35s ease;
+    }
+
+  
+    .vc-car-wrap {
+      position: relative;
+      overflow: visible;
+    }
+    .vc-light-beam {
+      position: absolute;
+      top: 10px;
+      width: 34px;
+      height: 11px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      filter: blur(3.5px);
+      z-index: 2;
+    }
+    .vc-light-beam--head {
+      background: linear-gradient(90deg, rgba(254, 249, 195, 0.92), rgba(224, 242, 254, 0.42), transparent);
+      border-radius: 0 999px 999px 0;
+    }
+    .vc-light-beam--tail {
+      background: linear-gradient(270deg, rgba(244, 63, 94, 0.85), rgba(239, 68, 68, 0.38), transparent);
+      border-radius: 999px 0 0 999px;
+      width: 24px;
+    }
+    .vc-vehicle[data-dir="right"] .vc-light-beam--head {
+      left: calc(100% - 4px);
+    }
+    .vc-vehicle[data-dir="right"] .vc-light-beam--tail {
+      right: calc(100% - 4px);
+      background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.38), rgba(244, 63, 94, 0.85));
+    }
+    .vc-vehicle[data-dir="left"] .vc-light-beam--head {
+      right: calc(100% - 4px);
+      background: linear-gradient(270deg, rgba(254, 249, 195, 0.92), rgba(224, 242, 254, 0.42), transparent);
+      border-radius: 999px 0 0 999px;
+    }
+    .vc-vehicle[data-dir="left"] .vc-light-beam--tail {
+      left: calc(100% - 4px);
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.85), rgba(239, 68, 68, 0.38), transparent);
+      border-radius: 0 999px 999px 0;
+    }
+    .top-walker-stage.is-night .vc-light-beam {
+      opacity: 1;
+    }
+    .top-walker-stage.is-night .vc-vehicle {
+      filter:
+        drop-shadow(0 3px 0 rgba(15, 23, 42, 0.55))
+        drop-shadow(0 0 6px rgba(254, 240, 138, 0.42));
+    }
+
+  
+    .vc-cloud-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: vcCloudDrift 26s ease-in-out infinite alternate;
+    }
+    .vc-cloud-group--mid {
+      animation-duration: 34s;
+      animation-delay: -9s;
+    }
+    .vc-cloud-group--far {
+      animation-duration: 42s;
+      animation-delay: -18s;
+    }
+    @keyframes vcCloudDrift {
+      0% { transform: translate3d(-10px, 0, 0); }
+      100% { transform: translate3d(14px, -1.5px, 0); }
+    }
+    .top-walker-stage:not(.is-night) .vc-bldg-back {
+      fill: #94a3b8;
+      opacity: 0.68;
+    }
+    .top-walker-stage:not(.is-night) .vc-bldg-mid {
+      fill: #475569;
+    }
+    .top-walker-stage:not(.is-night) .vc-bldg-front {
+      fill: #334155;
+    }
+    .top-walker-stage:not(.is-night) .vc-bldg-rim {
+      fill: #f8fafc;
+      opacity: 0.85;
+    }
+    .top-walker-stage:not(.is-night) .vc-glass-sheen {
+      opacity: 0.72;
+    }
+    .top-walker-stage:not(.is-night) .vc-win-day {
+      opacity: 0.82;
+    }
+    .top-walker-stage.is-night .vc-glass-sheen,
+    .top-walker-stage.is-night .vc-win-day,
+    .top-walker-stage.is-night .vc-bldg-rim {
+      opacity: 0;
+    }
+    .vc-bldg-back, .vc-bldg-mid, .vc-bldg-front, .vc-bldg-rim, .vc-glass-sheen, .vc-win-day {
+      transition: opacity 0.35s ease, fill 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vc-cloud-group { animation: none !important; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -336,40 +991,29 @@
       <span id="splashSoundLabel">เสียง: เปิด</span>
     </button>
 
-    <div id="splashLogoStage" class="splash-logo-stage" title="กดเพื่อเข้าสู่เว็บไซต์">
+    <div id="splashLogoStage" class="splash-logo-stage" title="กดเพื่อเข้าสู่เว็บไซต์กับน้อง Votex">
       <span class="splash-glow-aura" aria-hidden="true"></span>
       <span class="splash-pulse-ring" aria-hidden="true"></span>
-      <div id="splashLogoTilt" class="splash-logo-motion relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl p-1.5" style="background: linear-gradient(135deg, rgba(96, 165, 250, 0.45), rgba(34, 211, 238, 0.18)); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 32px rgba(59, 130, 246, 0.28);">
-        <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-full h-full rounded-[20px] object-cover border border-white/25" onerror="this.onerror=null;this.src='https://placehold.co/192x192/162033/ffffff?text=VC';" />
+      <div id="splashLogoTilt" class="splash-logo-motion relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl p-1.5 flex items-center justify-center" style="background: linear-gradient(135deg, rgba(125, 211, 252, 0.55), rgba(167, 139, 250, 0.25)); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 36px rgba(56, 189, 248, 0.35);">
+        <img src="https://i.postimg.cc/TYqdKRzr/1893.png" alt="ตราประเทศ Vortex City — น้อง Votex" class="w-full h-full rounded-[20px] object-cover border border-white/40 bg-slate-900" onerror="this.onerror=null;this.src=\'https://placehold.co/192x192/162033/ffffff?text=VC\';" />
       </div>
     </div>
 
     <h2 class="font-gazette text-3xl sm:text-5xl font-extrabold tracking-wider uppercase text-white drop-shadow">
       VORTEX CITY
     </h2>
-    <p class="mt-1.5 text-xs sm:text-sm font-medium tracking-wide text-slate-300">
-      ธรรมนูญกฎพื้นฐาน Roleplay • <span id="splashRuleCount">56 ข้อ</span>
-    </p>
-
-    <button id="enterRulesBtn" type="button" class="splash-enter-btn mt-6 inline-flex items-center gap-2 px-7 py-2.5 rounded-full text-sm font-medium tracking-wide text-white/90 border border-sky-300/25 bg-white/8 hover:bg-white/15 hover:text-white hover:border-sky-300/45 backdrop-blur-md transition duration-200 cursor-pointer shadow-[0_8px_28px_rgba(2,132,199,0.22)]">
-      <span>กดเพื่อเข้าสู่เว็บไซต์</span>
+    <button id="enterRulesBtn" type="button" class="splash-enter-btn mt-6 inline-flex items-center gap-2 px-7 py-2.5 rounded-full text-sm font-medium tracking-wide text-white/95 border border-sky-300/35 bg-sky-500/20 hover:bg-sky-500/35 hover:text-white backdrop-blur-md transition duration-200 cursor-pointer shadow-[0_8px_28px_rgba(2,132,199,0.3)]">
+      <span>เข้าสู่เมืองกับน้อง Votex</span>
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
     </button>
 
-    <label class="mt-4 inline-flex items-center gap-2 text-xs text-slate-300/85 cursor-pointer select-none">
-      <input id="remember24hCheckbox" type="checkbox" class="rounded border-white/30 bg-white/10 accent-sky-400 cursor-pointer" />
-      <span>ไม่เด้งซ้ำตลอด 24 ชั่วโมง</span>
-    </label>
-
     <button id="reopenSplashBtn" type="button" class="sr-only">เปิดหน้าเข้าสู่ระบบกฎ</button>
   </div>
-
-  <div class="water-progress-track" aria-hidden="true"><div id="scrollProgressBar" class="water-progress-bar"></div></div>
-  <header id="topHeader" class="sticky top-0 z-30 border-b backdrop-blur-md transition-shadow duration-300" style="background-color: rgba(245, 242, 234, 0.92); border-color: var(--vc-line);">
+<header id="topHeader" class="sticky top-0 z-30 border-b backdrop-blur-md transition-shadow duration-300" style="background-color: rgba(245, 242, 234, 0.92); border-color: var(--vc-line);">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-10 h-10 rounded-xl object-cover border shrink-0" style="border-color: var(--vc-line); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/80x80/eae4d7/141820?text=VC';" />
+          <img src="https://i.postimg.cc/TYqdKRzr/1893.png" alt="ตราประเทศ Vortex City" class="w-10 h-10 rounded-xl object-cover border shrink-0" style="border-color: var(--vc-line); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/80x80/eae4d7/141820?text=VC';" />
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-code text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md border" style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);">VORTEX CITY CHARTER</span>
@@ -398,7 +1042,237 @@
           <button type="button" data-penalty="FINE" class="penalty-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"><span>ค่าปรับ</span><span data-penalty-count="FINE" class="font-code px-1.5 py-0.2 rounded-md text-[11px] font-bold">0</span></button>
         </div>
       </div>
-    </div>
+      <!-- Realistic Top Walker Track -->
+      <div id="topWalkerTrack" class="top-walker-track" aria-label="แถบทางเดินความคืบหน้าการอ่านกฎ">
+        <div class="top-walker-stage">
+          <div class="top-walker-sky" aria-hidden="true">
+            <svg class="w-full h-full" viewBox="0 0 600 40" preserveAspectRatio="none">
+              <g class="vc-cloud-group vc-cloud-group--far">
+                <circle cx="80" cy="14" r="9" fill="#ffffff" opacity="0.65" />
+                <circle cx="90" cy="12" r="11" fill="#ffffff" opacity="0.72" />
+                <circle cx="102" cy="15" r="8" fill="#ffffff" opacity="0.65" />
+              </g>
+              <g class="vc-cloud-group vc-cloud-group--mid">
+                <circle cx="320" cy="16" r="8" fill="#ffffff" opacity="0.5" />
+                <circle cx="332" cy="14" r="10" fill="#ffffff" opacity="0.58" />
+              </g>
+              <g class="vc-cloud-group">
+                <circle cx="510" cy="12" r="7" fill="#ffffff" opacity="0.6" />
+                <circle cx="520" cy="11" r="9" fill="#ffffff" opacity="0.68" />
+              </g>
+            </svg>
+          </div>
+          <div class="vc-stage-toolbar" role="group" aria-label="โหมดกลางวันและกลางคืน">
+            <button id="vcDayBtn" type="button" class="vc-dn-btn is-active" data-tod="day">กลางวัน</button>
+            <button id="vcNightBtn" type="button" class="vc-dn-btn" data-tod="night">กลางคืน</button>
+          </div>
+          <div class="top-walker-city" aria-hidden="true">
+            <svg class="w-full h-full" viewBox="0 0 960 44" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="vcDayGlassGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+                  <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.18" />
+                </linearGradient>
+                <linearGradient id="vcDayTowerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#475569" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+              </defs>
+              <circle class="vc-sun-glow" cx="890" cy="11" r="7" fill="#fde047" />
+              <circle class="vc-moon-glow" cx="890" cy="11" r="6" fill="#f8fafc" opacity="0" />
+              <rect class="vc-bldg-back" x="0" y="16" width="54" height="28" fill="#475569" opacity="0.55" />
+              <rect class="vc-bldg-back" x="92" y="12" width="66" height="32" fill="#334155" opacity="0.55" />
+              <rect class="vc-bldg-back" x="218" y="14" width="72" height="30" fill="#475569" opacity="0.55" />
+              <rect class="vc-bldg-back" x="356" y="10" width="68" height="34" fill="#334155" opacity="0.55" />
+              <rect class="vc-bldg-back" x="502" y="15" width="76" height="29" fill="#475569" opacity="0.55" />
+              <rect class="vc-bldg-back" x="656" y="11" width="64" height="33" fill="#334155" opacity="0.55" />
+              <rect class="vc-bldg-back" x="796" y="14" width="84" height="30" fill="#475569" opacity="0.55" />
+              <g class="vc-bldg-front">
+                <rect x="14" y="11" width="42" height="33" rx="1.5" fill="url(#vcDayTowerGrad)" />
+                <rect class="vc-bldg-rim" x="14" y="11" width="42" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="16,13 33,13 21,42 16,42" fill="url(#vcDayGlassGrad)" />
+                <rect x="22" y="6" width="26" height="6" fill="#0f172a" />
+                <g class="vc-win-day" fill="#e0f2fe">
+                  <rect x="19" y="15" width="5" height="4" /><rect x="29" y="15" width="5" height="4" /><rect x="39" y="15" width="5" height="4" />
+                  <rect x="19" y="23" width="5" height="4" /><rect x="39" y="23" width="5" height="4" /><rect x="29" y="31" width="5" height="4" />
+                </g>
+                <g class="vc-win-light">
+                  <rect x="19" y="15" width="5" height="4" fill="#fde68a" /><rect x="29" y="15" width="5" height="4" fill="#fef08a" /><rect x="39" y="15" width="5" height="4" fill="#bae6fd" />
+                  <rect x="19" y="23" width="5" height="4" fill="#fde68a" /><rect x="39" y="23" width="5" height="4" fill="#fde68a" /><rect x="29" y="31" width="5" height="4" fill="#fef08a" />
+                </g>
+              </g>
+              <g class="vc-bldg-mid">
+                <rect x="72" y="4" width="48" height="40" rx="1.5" fill="#0f172a" />
+                <rect class="vc-bldg-rim" x="72" y="4" width="48" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="75,6 96,6 81,42 75,42" fill="url(#vcDayGlassGrad)" />
+                <rect x="94" y="0" width="4" height="5" fill="#64748b" />
+                <g class="vc-win-light">
+                  <rect x="78" y="9" width="6" height="4" fill="#fef08a" /><rect x="90" y="9" width="6" height="4" fill="#fde68a" /><rect x="102" y="9" width="6" height="4" fill="#e0f2fe" />
+                  <rect x="78" y="18" width="6" height="4" fill="#fde68a" /><rect x="102" y="18" width="6" height="4" fill="#fef08a" /><rect x="90" y="27" width="6" height="4" fill="#fde68a" />
+                </g>
+              </g>
+              <g class="vc-bldg-front">
+                <rect x="148" y="13" width="56" height="31" rx="1.5" fill="url(#vcDayTowerGrad)" />
+                <rect class="vc-bldg-rim" x="148" y="13" width="56" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="151,15 174,15 159,42 151,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="155" y="18" width="6" height="4" fill="#fef08a" /><rect x="168" y="18" width="6" height="4" fill="#bae6fd" /><rect x="181" y="18" width="6" height="4" fill="#fde68a" /><rect x="193" y="26" width="6" height="4" fill="#fef08a" />
+                </g>
+              </g>
+              <g class="vc-bldg-mid">
+                <rect x="256" y="5" width="50" height="39" rx="1.5" fill="#0f172a" />
+                <rect class="vc-bldg-rim" x="256" y="5" width="50" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="259,7 280,7 265,42 259,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="263" y="10" width="6" height="4" fill="#fde68a" /><rect x="276" y="10" width="6" height="4" fill="#fef08a" /><rect x="289" y="10" width="6" height="4" fill="#fde68a" />
+                  <rect x="263" y="20" width="6" height="4" fill="#e0f2fe" /><rect x="289" y="28" width="6" height="4" fill="#fef08a" />
+                </g>
+              </g>
+              <g class="vc-bldg-front">
+                <rect x="384" y="8" width="58" height="36" rx="1.5" fill="url(#vcDayTowerGrad)" />
+                <rect class="vc-bldg-rim" x="384" y="8" width="58" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="387,10 412,10 395,42 387,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="392" y="13" width="6" height="4" fill="#fef08a" /><rect x="405" y="13" width="6" height="4" fill="#fde68a" /><rect x="418" y="13" width="6" height="4" fill="#bae6fd" /><rect x="430" y="22" width="6" height="4" fill="#fef08a" />
+                </g>
+              </g>
+              <g class="vc-bldg-mid">
+                <rect x="524" y="6" width="54" height="38" rx="1.5" fill="#0f172a" />
+                <rect class="vc-bldg-rim" x="524" y="6" width="54" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="527,8 550,8 534,42 527,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="531" y="11" width="6" height="4" fill="#fde68a" /><rect x="545" y="11" width="6" height="4" fill="#e0f2fe" /><rect x="559" y="11" width="6" height="4" fill="#fef08a" />
+                  <rect x="531" y="22" width="6" height="4" fill="#fef08a" /><rect x="559" y="30" width="6" height="4" fill="#fde68a" />
+                </g>
+              </g>
+              <g class="vc-bldg-front">
+                <rect x="668" y="10" width="62" height="34" rx="1.5" fill="url(#vcDayTowerGrad)" />
+                <rect class="vc-bldg-rim" x="668" y="10" width="62" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="671,12 698,12 680,42 671,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="676" y="15" width="6" height="4" fill="#fef08a" /><rect x="690" y="15" width="6" height="4" fill="#fde68a" /><rect x="704" y="15" width="6" height="4" fill="#bae6fd" /><rect x="717" y="24" width="6" height="4" fill="#fef08a" />
+                </g>
+              </g>
+              <g class="vc-bldg-mid">
+                <rect x="816" y="7" width="64" height="37" rx="1.5" fill="#0f172a" />
+                <rect class="vc-bldg-rim" x="816" y="7" width="64" height="1.5" fill="#f8fafc" />
+                <polygon class="vc-glass-sheen" points="819,9 846,9 828,42 819,42" fill="url(#vcDayGlassGrad)" />
+                <g class="vc-win-light">
+                  <rect x="824" y="12" width="6" height="4" fill="#fde68a" /><rect x="838" y="12" width="6" height="4" fill="#fef08a" /><rect x="852" y="12" width="6" height="4" fill="#e0f2fe" /><rect x="866" y="21" width="6" height="4" fill="#fef08a" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <!-- Colorful Flowers along the Boulevard -->
+          <div class="vc-flower-strip" aria-hidden="true">
+            <svg class="vc-flower-dot w-3 h-3" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#f43f5e"/><circle cx="5" cy="9" r="3" fill="#fb7185"/><circle cx="11" cy="9" r="3" fill="#fda4af"/><circle cx="8" cy="8" r="2.2" fill="#fde047"/></svg>
+            <svg class="vc-flower-dot w-3 h-3" style="animation-delay:-0.5s" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#a855f7"/><circle cx="5" cy="9" r="3" fill="#c084fc"/><circle cx="11" cy="9" r="3" fill="#e879f9"/><circle cx="8" cy="8" r="2.2" fill="#fef08a"/></svg>
+            <svg class="vc-flower-dot w-3 h-3" style="animation-delay:-1.1s" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#f59e0b"/><circle cx="5" cy="9" r="3" fill="#fbbf24"/><circle cx="11" cy="9" r="3" fill="#fde047"/><circle cx="8" cy="8" r="2.2" fill="#ef4444"/></svg>
+            <svg class="vc-flower-dot w-3 h-3" style="animation-delay:-1.7s" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#ec4899"/><circle cx="5" cy="9" r="3" fill="#f472b6"/><circle cx="11" cy="9" r="3" fill="#fbcfe8"/><circle cx="8" cy="8" r="2.2" fill="#facc15"/></svg>
+            <svg class="vc-flower-dot w-3 h-3" style="animation-delay:-0.8s" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#06b6d4"/><circle cx="5" cy="9" r="3" fill="#22d3ee"/><circle cx="11" cy="9" r="3" fill="#67e8f9"/><circle cx="8" cy="8" r="2.2" fill="#fde047"/></svg>
+            <svg class="vc-flower-dot w-3 h-3" style="animation-delay:-1.4s" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3" fill="#ef4444"/><circle cx="5" cy="9" r="3" fill="#f87171"/><circle cx="11" cy="9" r="3" fill="#fca5a5"/><circle cx="8" cy="8" r="2.2" fill="#fef08a"/></svg>
+          </div>
+          <div class="top-walker-ground" aria-hidden="true"></div>
+          <div class="vc-traffic-lane" aria-hidden="true">
+            <div class="vc-vehicle vc-veh-supra_ts" data-pixel-car="supra_ts" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="54" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-r32_godji" data-pixel-car="r32_godji" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="50" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-r33_smoky" data-pixel-car="r33_smoky" data-dir="left"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="52" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-r34_ts" data-pixel-car="r34_ts" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="53" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-r35_ts" data-pixel-car="r35_ts" data-dir="left"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="54" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-s14_bn" data-pixel-car="s14_bn" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="49" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-z33_sec" data-pixel-car="z33_sec" data-dir="left"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="50" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-z34_sec" data-pixel-car="z34_sec" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="52" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-dc5" data-pixel-car="dc5" data-dir="left"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="47" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-veh-dmax_ts" data-pixel-car="dmax_ts" data-dir="right"><div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="57" height="20"></canvas></div></div>
+            <div class="vc-vehicle vc-gtr-32" data-pixel-car="r32" data-dir="right">
+              <div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="48" height="20"></canvas></div>
+            </div>
+            <div class="vc-vehicle vc-gtr-33" data-pixel-car="r33" data-dir="right">
+              <div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="48" height="20"></canvas></div>
+            </div>
+            <div class="vc-vehicle vc-gtr-34" data-pixel-car="r34" data-dir="right">
+              <div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="50" height="20"></canvas></div>
+            </div>
+            <div class="vc-vehicle vc-gtr-35" data-pixel-car="r35" data-dir="right">
+              <div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="52" height="20"></canvas></div>
+            </div>
+            <div class="vc-vehicle vc-gtr-50" data-pixel-car="r50" data-dir="left">
+              <div class="vc-car-wrap"><canvas class="vc-pixel-car-canvas" width="52" height="20"></canvas></div>
+            </div>
+          </div>
+          <div id="topWalkerFill"  class="top-walker-fill"></div>
+        </div>
+        <div id="topWalkerActor" class="top-walker-actor" data-mode="idle" title="แตะเพื่อโฟกัสข้อที่กำลังอ่าน">
+          <span id="topWalkerBadge" class="top-walker-badge">พร้อมเดิน • 0%</span>
+          <span class="top-walker-shadow" aria-hidden="true"></span>
+          <svg class="top-walker-svg" viewBox="0 0 48 56" fill="none" aria-label="น้อง Votex กำลังเดิน">
+            <!-- Dust particles behind feet -->
+            <g class="tw-dust">
+              <circle cx="10" cy="50" r="2.2" fill="#93c5fd" />
+              <circle cx="6" cy="48" r="1.5" fill="#bae6fd" />
+            </g>
+            <!-- Back Arm -->
+            <g class="tw-arm-l">
+              <path d="M21 34 L15 41" stroke="#60a5fa" stroke-width="4.2" stroke-linecap="round" />
+              <circle cx="14.5" cy="41.5" r="2.3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.1" />
+            </g>
+            <!-- Back Leg -->
+            <g class="tw-leg-l">
+              <path d="M21 42 L18 50.5" stroke="#1d4ed8" stroke-width="4.4" stroke-linecap="round" />
+              <ellipse cx="17.5" cy="51.5" rx="3.4" ry="2" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1" />
+            </g>
+            <!-- Front Leg -->
+            <g class="tw-leg-r">
+              <path d="M27 42 L30 50.5" stroke="#2563eb" stroke-width="4.4" stroke-linecap="round" />
+              <ellipse cx="31" cy="51.5" rx="3.4" ry="2" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1" />
+            </g>
+            <!-- Torso & Head (น้อง Votex) -->
+            <g class="tw-body">
+              <!-- Flowing sky ribbon -->
+              <path class="tw-scarf" d="M16 33 Q9 32 5 28" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none" />
+              <!-- Cute mini body -->
+              <ellipse cx="24" cy="37" rx="8.5" ry="7" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.4" />
+              <!-- Headphones arc -->
+              <path d="M13 21 C13 10, 35 10, 35 21" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              <rect x="10" y="18" width="5.5" height="9.5" rx="2.7" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.1" />
+              <rect x="32.5" y="18" width="5.5" height="9.5" rx="2.7" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.1" />
+              <!-- Head -->
+              <g class="tw-head">
+                <circle cx="24" cy="22" r="11.2" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5" />
+                <!-- Sparkle hair tuft -->
+                <path d="M23 11 C22.5 7, 27.5 7, 27.5 11.5 C30 9.5, 32 12, 29 14" fill="#60a5fa" />
+                <!-- Eyes -->
+                <circle cx="20.2" cy="22.5" r="2.2" fill="#0f172a" />
+                <circle cx="28.2" cy="22.5" r="2.2" fill="#0f172a" />
+                <circle cx="20.9" cy="21.7" r="0.8" fill="#ffffff" />
+                <circle cx="28.9" cy="21.7" r="0.8" fill="#ffffff" />
+                <!-- Blush -->
+                <ellipse cx="16.8" cy="25.2" rx="2.3" ry="1.3" fill="#fda4af" opacity="0.85" />
+                <ellipse cx="31.2" cy="25.2" rx="2.3" ry="1.3" fill="#fda4af" opacity="0.85" />
+                <!-- Cute smile -->
+                <path d="M21.2 26.2 Q22.8 28 24.2 26.2 Q25.6 28 27.2 26.2" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round" fill="none" />
+              </g>
+              <!-- Front Arm + Cute Flower Bouquet -->
+              <g class="tw-arm-r">
+                <path d="M28 34 L34 38" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
+                <circle cx="34.5" cy="38.5" r="2.3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.1" />
+                <g class="tw-bouquet" transform="translate(35, 30)">
+                  <!-- Stem & ribbon -->
+                  <path d="M1 12 L-1 6 M1 12 L3 5 M1 12 L1 4" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M-2 10 L4 10" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" />
+                  <!-- Flowers -->
+                  <circle cx="-1.5" cy="5.5" r="2.6" fill="#fda4af" stroke="#e11d48" stroke-width="0.7" />
+                  <circle cx="3.5" cy="4.5" r="2.6" fill="#f9a8d4" stroke="#db2777" stroke-width="0.7" />
+                  <circle cx="1.2" cy="2.2" r="2.8" fill="#fef08a" stroke="#eab308" stroke-width="0.7" />
+                  <circle cx="1.2" cy="2.2" r="1.1" fill="#f97316" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+          </div>
   </header>
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
     <section class="hero-card p-6 sm:p-8">
@@ -411,13 +1285,13 @@
         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
           <div id="heroEmblemParallax" class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center will-change-transform">
             <svg id="heroHaloRing" class="emblem-halo absolute inset-0 w-full h-full" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="55" stroke="var(--vc-accent)" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.55" /><circle cx="60" cy="60" r="49" stroke="var(--vc-line-strong)" stroke-width="1" /></svg>
-            <img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประจำเมือง Vortex City" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 shadow-md relative z-10" style="border-color: var(--vc-card); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/192x192/eae4d7/141820?text=VC';" />
+            <img src="https://i.postimg.cc/TYqdKRzr/1893.png" alt="ตราประจำเมือง Vortex City" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 shadow-md relative z-10" style="border-color: var(--vc-card); background-color: var(--vc-stone);" onerror="this.onerror=null;this.src='https://placehold.co/192x192/eae4d7/141820?text=VC';" />
           </div>
           <div class="space-y-2 max-w-xl">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border text-xs font-semibold" style="background-color: var(--vc-accent-tint); border-color: var(--vc-line); color: var(--vc-accent);"><span>ฉบับมาตรฐานพลเมือง</span><span>•</span><span id="heroIssueBadge">ออกประกาศ 17/12/69</span></div>
             <h2 class="font-gazette text-2xl sm:text-3xl font-bold leading-tight" style="color: var(--vc-ink);">กฎพื้นฐานการสวมบทบาท (Roleplay)</h2>
             <p id="heroDescription" class="text-xs sm:text-sm leading-relaxed" style="color: var(--vc-muted);">หลักปฏิบัติพื้นฐานสำหรับพลเมืองทุกคนใน <strong style="color: var(--vc-ink);">Vortex City</strong> เพื่อรักษาความสมจริง ความยุติธรรม และบรรยากาศการเล่นที่สร้างสรรค์ร่วมกัน</p>
-            <div class="pt-1 flex flex-wrap items-center gap-2 text-xs" style="color: var(--vc-muted);"><span id="paletteLabel" class="font-medium">โทนสีประจำฉบับ:</span><span id="paletteSwatches" class="inline-flex items-center gap-1.5 flex-wrap"></span></div>
+            <div class="pt-1 flex flex-wrap items-center gap-2 text-xs" style="color: var(--vc-muted);"><span id="paletteLabel" class="font-medium">โทนสีประจำเมือง:</span><span id="paletteSwatches" class="inline-flex items-center gap-1.5 flex-wrap"></span></div>
           </div>
         </div>
         <div class="flex sm:flex-row md:flex-col items-stretch sm:items-center md:items-end justify-between gap-2.5 p-3.5 rounded-2xl border shrink-0" style="background-color: rgba(255, 255, 255, 0.82); border-color: var(--vc-line);">
@@ -435,7 +1309,7 @@
   </main>
   <footer class="border-t mt-12 py-6" style="background-color: var(--vc-stone); border-color: var(--vc-line);">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm" style="color: var(--vc-muted);">
-      <div class="flex items-center gap-2.5"><img src="https://i.postimg.cc/Gp5rQJZy/1893.png" alt="ตราประเทศ Vortex City" class="w-8 h-8 rounded-lg object-cover border" style="border-color: var(--vc-line);" onerror="this.onerror=null;this.src='https://placehold.co/64x64/eae4d7/141820?text=VC';" /><span class="font-semibold" style="color: var(--vc-ink);">Vortex City Roleplay Charter</span><span id="footerRangeLabel">— กฎพื้นฐาน Roleplay</span></div>
+      <div class="flex items-center gap-2.5"><img src="https://i.postimg.cc/TYqdKRzr/1893.png" alt="ตราประเทศ Vortex City" class="w-8 h-8 rounded-lg object-cover border" style="border-color: var(--vc-line);" onerror="this.onerror=null;this.src='https://placehold.co/64x64/eae4d7/141820?text=VC';" /><span class="font-semibold" style="color: var(--vc-ink);">Vortex City Roleplay Charter</span><span id="footerRangeLabel">— กฎพื้นฐาน Roleplay</span></div>
       <span>การตัดสินของแอดมินถือเป็นที่สิ้นสุด</span>
     </div>
   </footer>
@@ -443,14 +1317,13 @@
   <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border" style="background-color: var(--vc-ink); color: #ffffff; border-color: var(--vc-ink);"><span id="toastText"></span></div>
   <script>
     const COUNTRY_NAME = 'Vortex City';
-    const COUNTRY_IMAGE_URL = 'https://i.postimg.cc/Gp5rQJZy/1893.png';
+    const COUNTRY_IMAGE_URL = 'https://i.postimg.cc/TYqdKRzr/1893.png';
     const DEFAULT_DISCORD_CHANNEL_ID = '1583347263697068154';
     const DEFAULT_DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1583347542408700014/T6B-FxxBV7JgYMDtN6NAyaaOoznpVbYIk9B1lPl_Gdo7tA8k5afHrj4OUVpavBewd9L5';
     // หากมี Backend/Proxy Endpoint สำหรับส่งเข้าห้องด้วย Channel ID โดยไม่เปิดเผย Bot Token ให้ใส่ที่นี่
     const BOT_RELAY_ENDPOINT = '';
     const BASIC_RULES = [
             {
-                  "code": "R001",
                   "title": "In Character (IC)",
                   "description": "การสวมบทบาทสมมุติของตัวละครภายในเกม การพูดคุย การกระทำ และความสัมพันธ์ทั้งหมดต้องดำเนินไปตามบทบาทและเหตุการณ์ที่เกิดขึ้นในเมือง",
                   "penalties": [],
@@ -458,7 +1331,6 @@
                   "number": 1
             },
             {
-                  "code": "R002",
                   "title": "Out Of Character (OOC)",
                   "description": "การพูดคุย การพิมพ์ หรือการกระทำใด ๆ ที่หลุดออกจากบทบาทตัวละคร เช่น การนำเรื่องนอกเกมหรือชีวิตจริงเข้ามาพูดแทรกขณะกำลังดำเนินบทบาทในเมือง",
                   "penalties": [
@@ -468,7 +1340,6 @@
                   "number": 2
             },
             {
-                  "code": "R003",
                   "title": "Power Gaming (PG)",
                   "description": "การกระทำที่เหนือธรรมชาติหรือไม่สมเหตุสมผลในชีวิตจริง รวมถึงการบังคับบทบาทให้อีกฝ่ายไม่มีโอกาสตอบโต้ตามหลักความเป็นจริง",
                   "penalties": [
@@ -478,7 +1349,6 @@
                   "number": 3
             },
             {
-                  "code": "R004",
                   "title": "Meta Gaming (MG)",
                   "description": "การนำข้อมูลหรือเรื่องราวที่รับรู้มาจากนอกเกม (เช่น Discord, แชทภายนอก หรือแหล่งข้อมูลอื่น) มาใช้สร้างความได้เปรียบหรือส่งผลต่อการตัดสินใจของตัวละครในเกม",
                   "penalties": [
@@ -488,7 +1358,6 @@
                   "number": 4
             },
             {
-                  "code": "R005",
                   "title": "Stream Snipe",
                   "description": "การแอบดูถ่ายทอดสด (Live Stream) ของผู้เล่นหรือเจ้าหน้าที่คนอื่น เพื่อนำตำแหน่ง ข้อมูล หรือความเคลื่อนไหวมาใช้ดักรอ ติดตาม หรือเอาเปรียบแบบเรียลไทม์",
                   "penalties": [
@@ -499,7 +1368,6 @@
                   "number": 5
             },
             {
-                  "code": "R006",
                   "title": "Breaking Roleplay (BK)",
                   "description": "การขัดขวางหรือทำลายความต่อเนื่องของบทบาทที่กำลังดำเนินอยู่ เช่น การออกจากเกมหนีระหว่างมีเหตุการณ์ การหนีเข้าพื้นที่ปลอดภัยระหว่างปะทะ หรือไม่ยอมเล่นตามสถานการณ์",
                   "penalties": [
@@ -509,7 +1377,6 @@
                   "number": 6
             },
             {
-                  "code": "R007",
                   "title": "Revenge Kill (RK)",
                   "description": "เมื่อตัวละครเสียชีวิตหรือสลบจากเหตุการณ์ใด ๆ ผู้เล่นจะต้องลืมเหตุการณ์ในช่วงที่ถูกทำร้ายจนสลบ และห้ามกลับไปตามล้างแค้นคู่กรณีจากเหตุการณ์นั้นทันที",
                   "penalties": [
@@ -519,7 +1386,6 @@
                   "number": 7
             },
             {
-                  "code": "R008",
                   "title": "Toxic / Bully / Harassment",
                   "description": "ห้ามใช้ถ้อยคำหยาบคายรุนแรง การด่าทอพาดพิงบุพการี การเหยียดเชื้อชาติ ศาสนา เพศ สีผิว การคุกคามทางเพศ หรือการกลั่นแกล้งสร้างความอึดอัดและความวุ่นวายทั้งในเมืองและช่องทางสื่อสารของประเทศ",
                   "penalties": [
@@ -532,7 +1398,6 @@
                   "number": 8
             },
             {
-                  "code": "R009",
                   "title": "Death Match (DM)",
                   "description": "การทำร้ายร่างกายหรือฆ่าผู้เล่นอื่นโดยไม่มีบทบาท เหตุผล หรือเรื่องราวความขัดแย้งที่สมเหตุสมผลรองรับมาก่อน",
                   "penalties": [
@@ -542,7 +1407,6 @@
                   "number": 9
             },
             {
-                  "code": "R010",
                   "title": "Face Off Character (FOC) / Multi ID",
                   "description": "ห้ามผู้เล่น 1 คนใช้งานหลายบัญชีหรือหลายตัวละครเพื่อสวมบทบาททับซ้อน รวมถึงห้ามสลับบัญชีให้ผู้อื่นเข้าเล่นแทนตัวละครของตนเอง",
                   "penalties": [
@@ -552,7 +1416,6 @@
                   "number": 10
             },
             {
-                  "code": "R011",
                   "title": "Drive By (DB)",
                   "description": "ห้ามใช้ยานพาหนะเป็นอาวุธในการขับพุ่งชนผู้เล่นอื่นหรือพุ่งชนรถเพื่อสร้างความเสียหายโดยเจตนา",
                   "penalties": [
@@ -562,7 +1425,6 @@
                   "number": 11
             },
             {
-                  "code": "R012",
                   "title": "Spawn Kill (SK)",
                   "description": "ห้ามดักทำร้ายหรือดักฆ่าผู้เล่นในขณะที่อีกฝ่ายยังไม่สามารถควบคุมตัวละครได้ เช่น ช่วงกำลังโหลดเข้าเมือง เพิ่งเกิดใหม่ หรือเพิ่งได้รับการชุบชีวิต",
                   "penalties": [
@@ -572,7 +1434,6 @@
                   "number": 12
             },
             {
-                  "code": "R013",
                   "title": "Use of Bugs (UOB) / No Cheat",
                   "description": "ห้ามใช้ข้อผิดพลาดของตัวเกม (Bug) โปรแกรมช่วยเล่น การตัดสัญญาณอินเทอร์เน็ต หรือช่องโหว่ทุกรูปแบบเพื่อแสวงหาผลประโยชน์ให้ตนเองและพวกพ้อง",
                   "penalties": [
@@ -584,7 +1445,6 @@
                   "number": 13
             },
             {
-                  "code": "R014",
                   "title": "ห้ามทักส่วนตัวหาแอดมิน / เจ้าของเมือง",
                   "description": "ห้ามทักข้อความส่วนตัว (DM) หาแอดมินหรือเจ้าของเมืองโดยไม่ได้รับอนุญาต หากมีปัญหาหรือต้องการติดต่อให้ใช้ช่องทางที่เมืองกำหนดเท่านั้น",
                   "penalties": [
@@ -596,7 +1456,6 @@
                   "number": 14
             },
             {
-                  "code": "R015",
                   "title": "ดักสตรีมเมอร์",
                   "description": "ห้ามดักรอ ซุ่มโจมตี หรือสร้างสถานการณ์ดักสตรีมเมอร์ในพื้นที่ต่าง ๆ เพื่อก่อกวนหรือเอาเปรียบ",
                   "penalties": [
@@ -606,7 +1465,6 @@
                   "number": 15
             },
             {
-                  "code": "R016",
                   "title": "ดูสตรีมแล้วไปหาตัว",
                   "description": "ห้ามดูการถ่ายทอดสดเพื่อเช็กตำแหน่งว่าสตรีมเมอร์อยู่ที่ไหน แล้วเดินทางหรือตามไปหาตัว",
                   "penalties": [
@@ -616,7 +1474,6 @@
                   "number": 16
             },
             {
-                  "code": "R017",
                   "title": "ห้ามอัดคลิปจากการดูสตรีมมาแจ้งผิดกฎ",
                   "description": "ห้ามอัดคลิปที่สตรีมเมอร์ทำผิดกฎจากการดูถ่ายทอดสดแล้วนำมาแจ้ง หากฝ่าฝืนผู้แจ้งจะโดนบทลงโทษทันที",
                   "penalties": [
@@ -626,7 +1483,6 @@
                   "number": 17
             },
             {
-                  "code": "R018",
                   "title": "ห้ามรบกวนเหตุการณ์สำคัญและงานเมือง (No Event Griefing)",
                   "description": "ห้ามก่อกวน ยิงปะทะโดยไม่มีบทบาท หรือสร้างความวุ่นวายในงานอีเวนต์ งานประกาศของเมือง หรือจุดรวมพลสำคัญที่กำลังดำเนินอยู่",
                   "penalties": [
@@ -637,7 +1493,6 @@
                   "number": 18
             },
             {
-                  "code": "R019",
                   "title": "ห้ามแอบอ้างเป็นเจ้าหน้าที่หรือแอดมิน",
                   "description": "ห้ามสวมบทบาท แอบอ้างตัว หรือใช้คำพูดและสัญลักษณ์ที่ทำให้ผู้อื่นเข้าใจผิดว่าเป็นเจ้าหน้าที่ของเมืองหรือทีมงานแอดมิน",
                   "penalties": [
@@ -648,7 +1503,6 @@
                   "number": 19
             },
             {
-                  "code": "R020",
                   "title": "ห้ามซื้อขายของนอกเกมหรือแลกเปลี่ยนสิ่งของผิดกฎ (RMT / Real Money Trading)",
                   "description": "ห้ามซื้อขายเงินในเกม ไอเทม รถ บ้าน หรือสิทธิ์ใด ๆ ด้วยเงินจริงหรือสิ่งมีค่าภายนอกโดยไม่ได้รับอนุญาตจากเมือง",
                   "penalties": [
@@ -659,7 +1513,6 @@
                   "number": 20
             },
             {
-                  "code": "R021",
                   "title": "เคารพการตัดสินของแอดมินและไม่ปลุกปั่นกระแส",
                   "description": "เมื่อเกิดข้อพิพาทหรือการลงโทษ ให้รอการตรวจสอบและเคารพคำตัดสินของทีมงาน ห้ามโพสต์ด่าทอ โจมตี หรือปลุกปั่นให้เกิดความแตกแยกในชุมชน",
                   "penalties": [
@@ -677,7 +1530,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "ปิดเสียงสตรีมทุกช่องทางก่อนเข้าสวมบทบาท",
-                  "code": "R022",
                   "number": 22
             },
             {
@@ -688,7 +1540,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "การละเมิดความเป็นส่วนตัวขั้นรุนแรงอาจถูกแบนถาวรทันที",
-                  "code": "R025",
                   "number": 23
             },
             {
@@ -700,7 +1551,6 @@
                         "ใบแดง"
                   ],
                   "note": "คลิปหลักฐานหรือคอนเทนต์ควรคงบริบทเดิมให้ครบถ้วน",
-                  "code": "R027",
                   "number": 24
             },
             {
@@ -712,7 +1562,6 @@
                         "ใบแดง"
                   ],
                   "note": "หากอีกฝ่ายแสดงออกว่าไม่สบายใจหรือขอเว้นระยะ ให้เคารพขอบเขตทันที",
-                  "code": "R048",
                   "number": 25
             },
             {
@@ -724,7 +1573,6 @@
                         "ปรับ 500,000"
                   ],
                   "note": "เมืองให้ความสำคัญกับความปลอดภัยและความสบายใจของผู้เล่นทุกคน",
-                  "code": "R049",
                   "number": 26
             },
             {
@@ -735,7 +1583,6 @@
                         "ใบส้ม"
                   ],
                   "note": "การล้อเลียนปมด้อยของผู้เล่นอื่นถือเป็นการกลั่นแกล้งอย่างชัดเจน",
-                  "code": "R050",
                   "number": 27
             },
             {
@@ -746,7 +1593,6 @@
                         "ใบแดง"
                   ],
                   "note": "รักษาความเคารพและความเท่าเทียมในสังคมของเมือง",
-                  "code": "R051",
                   "number": 28
             },
             {
@@ -757,7 +1603,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "การข่มขู่นอกเกมมีโทษสูงสุดถึงขั้นระงับสิทธิ์ถาวร",
-                  "code": "R052",
                   "number": 29
             },
             {
@@ -769,7 +1614,6 @@
                         "ใบแดง"
                   ],
                   "note": "การรุมกดดันสร้างบรรยากาศที่เป็นพิษต่อชุมชนโดยรวม",
-                  "code": "R053",
                   "number": 30
             },
             {
@@ -781,7 +1625,6 @@
                         "ใบแดง"
                   ],
                   "note": "แยกเรื่องในเกมออกจากพื้นที่ส่วนตัวของบุคคล",
-                  "code": "R062",
                   "number": 31
             },
             {
@@ -793,7 +1636,6 @@
                         "ใบแดง"
                   ],
                   "note": "ความหลากหลายทางเพศเป็นสิ่งที่เมืองเคารพและสนับสนุนให้อยู่ร่วมกันอย่างปลอดภัย",
-                  "code": "R076",
                   "number": 32
             },
             {
@@ -805,7 +1647,6 @@
                         "ใบแดง"
                   ],
                   "note": "การเหยียดเพศหรือทรานส์โฟเบียถือเป็นการละเมิดกฎด้านการให้เกียรติอย่างรุนแรง",
-                  "code": "R077",
                   "number": 33
             },
             {
@@ -816,7 +1657,6 @@
                         "ใบส้ม"
                   ],
                   "note": "หากเผลอเรียกผิดโดยไม่ตั้งใจ ให้ขอโทษและปรับให้ถูกต้องอย่างสุภาพ",
-                  "code": "R078",
                   "number": 34
             },
             {
@@ -828,7 +1668,6 @@
                         "ปรับ 500,000"
                   ],
                   "note": "ความยินยอมและขอบเขตส่วนบุคคลต้องมาก่อนเสมอ",
-                  "code": "R080",
                   "number": 35
             },
             {
@@ -839,7 +1678,6 @@
                         "ใบส้ม"
                   ],
                   "note": "การคัดเลือกบทบาทควรพิจารณาจากความเหมาะสมและความสามารถในการเล่น",
-                  "code": "R082",
                   "number": 36
             },
             {
@@ -849,7 +1687,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "การไม่แสดงอาการเจ็บปวดเมื่อถูกทำร้ายหรือประสบอุบัติเหตุถือว่าหลุดความสมจริง",
-                  "code": "R094",
                   "number": 37
             },
             {
@@ -859,7 +1696,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "รอให้กระบวนการปฐมพยาบาลหรือการฟื้นคืนสติเสร็จสิ้นก่อนจึงดำเนินบทบาทต่อ",
-                  "code": "R095",
                   "number": 38
             },
             {
@@ -869,7 +1705,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "เปิดพื้นที่ให้ทั้งสองฝ่ายได้โต้ตอบและสร้างบทบาทร่วมกัน",
-                  "code": "R096",
                   "number": 39
             },
             {
@@ -880,7 +1715,6 @@
                         "ใบส้ม"
                   ],
                   "note": "แยกเรื่องราวของแต่ละตัวละครให้ชัดเจน",
-                  "code": "R097",
                   "number": 40
             },
             {
@@ -890,7 +1724,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "สังเกตการแต่งกาย น้ำเสียง หรือบริบทในเกมอย่างมีเหตุผล",
-                  "code": "R098",
                   "number": 41
             },
             {
@@ -900,7 +1733,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "ประเมินความปลอดภัยของตัวละครตามความเป็นจริงเสมอ",
-                  "code": "R099",
                   "number": 42
             },
             {
@@ -910,7 +1742,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "ขับขี่และใช้งานยานพาหนะให้สอดคล้องกับสภาพถนนและบทบาท",
-                  "code": "R100",
                   "number": 43
             },
             {
@@ -921,7 +1752,6 @@
                         "ใบส้ม"
                   ],
                   "note": "เล่นตามสถานการณ์และหาทางออกในบทบาทอย่างสมเหตุสมผล",
-                  "code": "R101",
                   "number": 44
             },
             {
@@ -931,7 +1761,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "ทุกการปะทะหรือการเผชิญหน้าควรมีเรื่องราวและบทบาทสนับสนุน",
-                  "code": "R102",
                   "number": 45
             },
             {
@@ -942,7 +1771,6 @@
                         "ใบส้ม"
                   ],
                   "note": "รักษาความซื่อสัตย์ต่อบทบาทและเส้นเรื่องที่เลือกเล่น",
-                  "code": "R105",
                   "number": 46
             },
             {
@@ -952,7 +1780,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "ห้ามนำข้อมูลจากกลุ่มภายนอกที่ตัวละครไม่อยู่ในเหตุการณ์มาใช้",
-                  "code": "R106",
                   "number": 47
             },
             {
@@ -962,7 +1789,6 @@
                         "ใบเหลือง"
                   ],
                   "note": "รอให้สถานการณ์กลับสู่ปกติหรือแจ้งแอดมินช่วยเหลือ",
-                  "code": "R110",
                   "number": 48
             },
             {
@@ -973,7 +1799,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "เคารพพื้นที่และชุมชนของเมืองอย่างเคร่งครัด",
-                  "code": "R126",
                   "number": 49
             },
             {
@@ -984,7 +1809,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "ดูแลความปลอดภัยของบัญชีและข้อมูลผู้เล่นทุกคน",
-                  "code": "R127",
                   "number": 50
             },
             {
@@ -995,7 +1819,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "รักษาความลับและกระบวนการทำงานของทีมงาน",
-                  "code": "R128",
                   "number": 51
             },
             {
@@ -1006,7 +1829,6 @@
                         "ใบแดง"
                   ],
                   "note": "ผู้ที่แจ้งความเท็จจะได้รับบทลงโทษตามความรุนแรงของเรื่อง",
-                  "code": "R129",
                   "number": 52
             },
             {
@@ -1018,7 +1840,6 @@
                         "ปรับ 500,000"
                   ],
                   "note": "การโกงในบทบาทต้องอยู่ภายใต้กลไกและกติกาที่เมืองอนุญาต",
-                  "code": "R138",
                   "number": 53
             },
             {
@@ -1029,7 +1850,6 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "รักษาความยุติธรรมและความเท่าเทียมในระบบเกม",
-                  "code": "R140",
                   "number": 54
             },
             {
@@ -1041,7 +1861,6 @@
                         "ใบแดง"
                   ],
                   "note": "หากต้องการยื่นอุทธรณ์ ให้ดำเนินการตามขั้นตอนที่กำหนดอย่างสุภาพ",
-                  "code": "R141",
                   "number": 55
             },
             {
@@ -1051,11 +1870,9 @@
                         "ดุลยพินิจแอดมิน"
                   ],
                   "note": "กฎอาจมีการอัปเดตเพิ่มเติมตามความเหมาะสมของเมืองและการตัดสินของแอดมินถือเป็นที่สิ้นสุด",
-                  "code": "R151",
                   "number": 56
             },
             {
-                  "code": "R152",
                   "title": "ห้ามทำร้ายบุคลากร (แพทย์ / ตำรวจ / สภา) หากไม่มีสตอรี่",
                   "description": "ห้ามทำร้ายร่างกาย ลอบทำร้าย จับตัว หรือก่อกวนบุคลากรของรัฐและหน่วยงานสำคัญ (แพทย์ ตำรวจ สภา) หากไม่มีสตอรี่ บทบาท หรือเหตุผลความขัดแย้งที่สมเหตุสมผลรองรับมาก่อน",
                   "penalties": [
@@ -1765,7 +2582,7 @@
     let splashSoundEnabled = true;
     const SPLASH_SEEN_KEY = 'vc_splash_seen_session';
     const SPLASH_24H_KEY = 'vc_splash_seen_24h_until';
-    const remember24hCheckbox = document.getElementById('remember24hCheckbox');
+    const remember24hCheckbox = null;
 
     function playEnterChime() {
       if (!splashSoundEnabled || prefersReducedMotion) return;
@@ -2142,10 +2959,281 @@
       renderGuide(false);
     })();
 
+(function initTopWalkerTrack() {
+      const track = document.getElementById('topWalkerTrack');
+      const fill = document.getElementById('topWalkerFill');
+      const actor = document.getElementById('topWalkerActor');
+      const badge = document.getElementById('topWalkerBadge');
+      if (!track || !fill || !actor || !badge) return;
+
+      let stopTimer = null;
+      let activeRuleNum = 1;
+
+      function getCurrentRuleNumber() {
+        const cards = Array.from(document.querySelectorAll('#rulesContainer .rule-card'));
+        if (!cards.length) return 1;
+        const viewportCenter = window.innerHeight * 0.42;
+        let bestCard = null;
+        let bestDist = Infinity;
+        cards.forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          const dist = Math.abs(rect.top + rect.height / 2 - viewportCenter);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestCard = card;
+          }
+        });
+        if (!bestCard) return 1;
+        const btn = bestCard.querySelector('[data-num]');
+        return btn ? (Number(btn.getAttribute('data-num')) || 1) : 1;
+      }
+
+      function syncTopWalker() {
+        const y = Math.max(0, window.scrollY || window.pageYOffset);
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / maxScroll));
+
+        const stage = track.querySelector('.top-walker-stage') || track;
+        const stageW = stage.clientWidth || track.clientWidth || 1;
+        const actorHalf = Math.min(22, (actor.offsetWidth || 38) * 0.5);
+        const minX = actorHalf + 4;
+        const maxX = Math.max(minX, stageW - actorHalf - 4);
+        const actorX = minX + pct * (maxX - minX);
+        const fillRatio = Math.min(1, Math.max(0, actorX / stageW));
+
+        fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
+        actor.style.left = `${actorX.toFixed(1)}px`;
+        actor.setAttribute('data-status', 'normal');
+        activeRuleNum = getCurrentRuleNumber();
+
+        if (y < 20) {
+          clearTimeout(stopTimer);
+          actor.setAttribute('data-mode', 'idle');
+          badge.textContent = 'พร้อมเดิน • 0%';
+          return;
+        }
+
+        const isUp = state.scrollDir === 'up';
+        actor.setAttribute('data-mode', isUp ? 'walk-up' : 'walk-down');
+        badge.textContent = `${isUp ? 'เดินกลับ' : 'กำลังเดิน'} • ${Math.round(pct * 100)}%`;
+
+        clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => {
+          actor.setAttribute('data-mode', 'read');
+          badge.textContent = `ข้อ ${activeRuleNum} • ${Math.round(pct * 100)}%`;
+        }, 380);
+      }
+
+      actor.addEventListener('click', () => {
+        const btn = document.querySelector(`#rulesContainer [data-num="${activeRuleNum}"]`);
+        const card = btn ? btn.closest('.rule-card') : null;
+        if (card) {
+          card.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+          actor.setAttribute('data-mode', 'read');
+          badge.textContent = `อ่านข้อ ${activeRuleNum}`;
+        }
+      });
+
+      window.addEventListener('scroll', syncTopWalker, { passive: true });
+      window.addEventListener('resize', syncTopWalker, { passive: true });
+      setTimeout(syncTopWalker, 100);
+    })();
+
+    
+    (function render3DPixelCars() {
+      const SPECS = {
+        r32:     { body: '#64748b', hi: '#cbd5e1', sh: '#334155', glass: '#bae6fd', rim: '#e2e8f0', light: '#fef08a', tail: '#ef4444', wing: true },
+        r33:     { body: '#7e22ce', hi: '#d8b4fe', sh: '#3b0764', glass: '#f3e8ff', rim: '#f5d0fe', light: '#fef9c3', tail: '#fb7185', wing: true },
+        r34:     { body: '#0284c7', hi: '#7dd3fc', sh: '#0c4a6e', glass: '#e0f2fe', rim: '#bae6fd', light: '#ffffff', tail: '#ef4444', wing: true, stripe: '#f8fafc' },
+        r35:     { body: '#dc2626', hi: '#fca5a5', sh: '#7f1d1d', glass: '#fef08a', rim: '#fecaca', light: '#fef08a', tail: '#ff2a55', wing: false },
+        r50:     { body: '#eab308', hi: '#fef08a', sh: '#713f12', glass: '#38bdf8', rim: '#fef9c3', light: '#ffffff', tail: '#f97316', wing: true },
+
+        supra_ts:  { body: '#eab308', hi: '#fef08a', sh: '#713f12', glass: '#e0f2fe', rim: '#fde047', light: '#ffffff', tail: '#ef4444', wing: true, stripe: '#0f172a' },
+        r32_godji: { body: '#1e293b', hi: '#94a3b8', sh: '#090d16', glass: '#bae6fd', rim: '#e2e8f0', light: '#fef08a', tail: '#ef4444', wing: true, stripe: '#dc2626' },
+        r33_smoky: { body: '#d97706', hi: '#fde68a', sh: '#451a03', glass: '#fef3c7', rim: '#fcd34d', light: '#ffffff', tail: '#f97316', wing: true, stripe: '#0f172a' },
+        r34_ts:    { body: '#ca8a04', hi: '#fef08a', sh: '#422006', glass: '#e0f2fe', rim: '#f8fafc', light: '#ffffff', tail: '#ef4444', wing: true, stripe: '#1d4ed8' },
+        r35_ts:    { body: '#eab308', hi: '#fef9c3', sh: '#713f12', glass: '#bae6fd', rim: '#e2e8f0', light: '#ffffff', tail: '#ff2a55', wing: true, stripe: '#111827' },
+        s14_bn:    { body: '#f8fafc', hi: '#ffffff', sh: '#64748b', glass: '#bae6fd', rim: '#f472b6', light: '#fef08a', tail: '#ef4444', wing: true, stripe: '#ec4899' },
+        z33_sec:   { body: '#334155', hi: '#cbd5e1', sh: '#0f172a', glass: '#e0f2fe', rim: '#38bdf8', light: '#fef08a', tail: '#ef4444', wing: true, stripe: '#eab308' },
+        z34_sec:   { body: '#0284c7', hi: '#7dd3fc', sh: '#0c4a6e', glass: '#f0f9ff', rim: '#eab308', light: '#ffffff', tail: '#fb7185', wing: true, stripe: '#fef08a' },
+        dc5:       { body: '#e2e8f0', hi: '#ffffff', sh: '#475569', glass: '#bae6fd', rim: '#dc2626', light: '#fef08a', tail: '#ef4444', wing: true, stripe: '#dc2626' },
+        dmax_ts:   { body: '#eab308', hi: '#fef08a', sh: '#422006', glass: '#e0f2fe', rim: '#0f172a', light: '#ffffff', tail: '#ef4444', wing: false, truck: true, stripe: '#111827' },
+      };
+
+      function px(ctx, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      function drawCar(canvas, specKey, dir) {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const s = SPECS[specKey] || SPECS.r34;
+        ctx.save();
+        if (dir === 'left') {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+        }
+
+        // 3D contact shadow
+        const shadowGrad = ctx.createLinearGradient(0, h - 4, 0, h);
+        shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.55)');
+        shadowGrad.addColorStop(1, 'rgba(2, 6, 23, 0.05)');
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(4, h - 4, w - 7, 4);
+
+        // 3D Rear GT wing with struts
+        if (s.wing) {
+          ctx.fillStyle = s.sh;
+          ctx.fillRect(4, 7, 2, 5);
+          ctx.fillRect(7, 8, 2, 4);
+          const wingGrad = ctx.createLinearGradient(1, 3, 9, 7);
+          wingGrad.addColorStop(0, s.hi);
+          wingGrad.addColorStop(1, s.body);
+          ctx.fillStyle = wingGrad;
+          ctx.fillRect(1, 3, 9, 3);
+        }
+
+        // 3D Cabin & beveled roof
+        const roofGrad = ctx.createLinearGradient(13, 4, 34, 11);
+        roofGrad.addColorStop(0, s.hi);
+        roofGrad.addColorStop(0.55, s.body);
+        roofGrad.addColorStop(1, s.sh);
+        ctx.fillStyle = roofGrad;
+        ctx.beginPath();
+        ctx.moveTo(11, 11);
+        ctx.lineTo(16, 4);
+        ctx.lineTo(31, 4);
+        ctx.lineTo(37, 11);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glass cockpit with glossy 3D reflection
+        const glassGrad = ctx.createLinearGradient(0, 5, 0, 11);
+        glassGrad.addColorStop(0, '#ffffff');
+        glassGrad.addColorStop(0.35, s.glass);
+        glassGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = glassGrad;
+        ctx.fillRect(16, 6, 7, 4);
+        ctx.fillRect(25, 6, 8, 4);
+
+        // Truck bed extrusion for D-Max Top Secret
+        if (s.truck) {
+          ctx.fillStyle = s.sh;
+          ctx.fillRect(3, 8, w - 21, 5);
+          ctx.fillStyle = s.hi;
+          ctx.fillRect(3, 7, w - 21, 1.5);
+        }
+
+        // Sculpted 3D body gradient (top highlight -> mid -> underbody shadow)
+        const bodyGrad = ctx.createLinearGradient(0, 10, 0, 17);
+        bodyGrad.addColorStop(0, s.hi);
+        bodyGrad.addColorStop(0.28, s.body);
+        bodyGrad.addColorStop(0.85, s.sh);
+        bodyGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(3, 16);
+        ctx.lineTo(4, 11);
+        ctx.lineTo(w - 5, 10);
+        ctx.lineTo(w - 2, 13);
+        ctx.lineTo(w - 2, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        if (s.stripe) {
+          ctx.fillStyle = s.stripe;
+          ctx.fillRect(5, 12.5, w - 8, 1.6);
+        }
+
+        
+
+        // 3D Wheel wells + metallic rims
+        const drawWheel3D = (wx) => {
+          ctx.fillStyle = '#090d16';
+          ctx.beginPath();
+          ctx.arc(wx + 3.5, 14.5, 4.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          const tireGrad = ctx.createRadialGradient(wx + 2.5, 13.5, 0.5, wx + 3.5, 14.5, 3.6);
+          tireGrad.addColorStop(0, '#475569');
+          tireGrad.addColorStop(0.65, '#1e293b');
+          tireGrad.addColorStop(1, '#020617');
+          ctx.fillStyle = tireGrad;
+          ctx.beginPath();
+          ctx.arc(wx + 3.5, 14.5, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = s.rim;
+          ctx.beginPath();
+          ctx.arc(wx + 3.5, 14.5, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawWheel3D(10);
+        drawWheel3D(w - 15);
+
+        // Glowing 3D headlights & taillights
+        ctx.fillStyle = s.light;
+        ctx.fillRect(w - 3.5, 11.5, 2.5, 2.5);
+        ctx.fillStyle = s.tail;
+        ctx.fillRect(3, 11.5, 2.5, 2.5);
+
+        ctx.restore();
+      }
+
+      document.querySelectorAll('[data-pixel-car]').forEach((wrap) => {
+        const key = wrap.getAttribute('data-pixel-car');
+        const dir = wrap.getAttribute('data-dir') || 'right';
+        const canvas = wrap.querySelector('canvas');
+        if (canvas) drawCar(canvas, key, dir);
+      });
+    })();
+
+
+
+    (function initCarNightBloom() {
+      const wraps = document.querySelectorAll('.vc-traffic-lane .vc-vehicle .vc-car-wrap');
+      wraps.forEach((wrap) => {
+        if (wrap.querySelector('.vc-light-beam')) return;
+        const head = document.createElement('span');
+        head.className = 'vc-light-beam vc-light-beam--head';
+        head.setAttribute('aria-hidden', 'true');
+        const tail = document.createElement('span');
+        tail.className = 'vc-light-beam vc-light-beam--tail';
+        tail.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(tail);
+        wrap.appendChild(head);
+      });
+    })();
+
+    (function initDayNightSkyline() {
+      const stage = document.querySelector('.top-walker-stage');
+      const dayBtn = document.getElementById('vcDayBtn');
+      const nightBtn = document.getElementById('vcNightBtn');
+      if (!stage || !dayBtn || !nightBtn) return;
+
+      function applyTod(mode) {
+        const isNight = mode === 'night';
+        stage.classList.toggle('is-night', isNight);
+        dayBtn.classList.toggle('is-active', !isNight);
+        nightBtn.classList.toggle('is-active', isNight);
+      }
+
+      dayBtn.addEventListener('click', () => applyTod('day'));
+      nightBtn.addEventListener('click', () => applyTod('night'));
+
+      const hour = new Date().getHours();
+      applyTod((hour >= 18 || hour < 6) ? 'night' : 'day');
+    })();
+
     (function init() {
       syncCharterCounts();
       loadIssueDate();
-      extractEmblemPalette(COUNTRY_IMAGE_URL);
+      applyDefaultPalette();
       render();
       updateScrollEffects();
     })();
